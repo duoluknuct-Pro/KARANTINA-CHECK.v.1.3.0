@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KARANTINA CHECK v1.4 | BBKHIT Kalimantan Timur</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23142B4A'/%3E%3Cpath d='M18 33l9 9 20-20' stroke='%2316A34A' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>KARANTINA CHECK v1.5 | BBKHIT Kalimantan Timur</title>
+  <link rel="icon" type="image/webp" href="./Logo_Barantin.svg.webp" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#142B4A" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -35,15 +35,24 @@
   <!-- LOGIN OVERLAY -->
   <div id="loginModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-      <div class="bg-navy p-6 text-white text-center">
-        <h1 class="text-xl font-bold tracking-wide">KARANTINA CHECK v1.4</h1>
+      <div class="bg-navy p-6 text-white text-center flex flex-col items-center">
+        <img src="./Logo_Barantin.svg.webp" alt="Logo Badan Karantina Indonesia" class="w-16 h-16 object-contain rounded-full bg-white/95 p-1 shadow mb-3" onerror="this.style.display='none'" />
+        <h1 class="text-xl font-bold tracking-wide">KARANTINA CHECK v1.5</h1>
         <p class="text-xs text-slate-300 mt-1">Validasi Klasifikasi & Tarif PNBP (PMK 27/2024)</p>
         <p class="text-[11px] text-blue-300 mt-0.5">BBKHIT Kalimantan Timur</p>
       </div>
       <form id="loginForm" class="p-6 space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email Petugas</label>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email Petugas Terdaftar</label>
           <input type="email" id="loginEmail" value="verifikator@karantina.go.id" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Role Akun</label>
+          <select id="loginRoleSelect" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm bg-white">
+            <option value="Verifikator">Verifikator</option>
+            <option value="Supervisor">Supervisor</option>
+            <option value="Super Admin">Super Admin</option>
+          </select>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Kata Sandi</label>
@@ -63,11 +72,12 @@
   <div id="appShell" class="hidden flex-1 flex flex-col md:flex-row">
     <aside class="bg-navy text-white w-full md:w-64 flex-shrink-0 flex flex-col justify-between">
       <div>
-        <div class="p-5 border-b border-slate-700/70">
-          <span class="font-bold text-lg tracking-wider flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> KARANTINA CHECK
-          </span>
-          <span class="text-[11px] text-slate-400 block mt-0.5">BBKHIT Kaltim • v1.4</span>
+        <div class="p-5 border-b border-slate-700/70 flex items-center gap-3">
+          <img src="./Logo_Barantin.svg.webp" alt="Logo Barantin" class="w-9 h-9 object-contain rounded-full bg-white p-0.5 flex-shrink-0" onerror="this.style.display='none'" />
+          <div>
+            <span class="font-bold text-sm tracking-wider block leading-tight">KARANTINA CHECK</span>
+            <span class="text-[11px] text-slate-400 block mt-0.5">BBKHIT Kaltim • v1.5</span>
+          </div>
         </div>
         <nav class="p-3 space-y-1 text-sm">
           <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-blue-600 text-white font-medium">
@@ -90,7 +100,7 @@
 
       <div class="p-4 border-t border-slate-700/70 text-xs">
         <p id="userNameDisplay" class="font-semibold text-white truncate">Petugas</p>
-        <p id="userRoleDisplay" class="text-slate-400 text-[11px] mb-2">Verifikator</p>
+        <p id="userRoleDisplay" class="text-emerald-400 text-[11px] font-medium mb-2">Verifikator</p>
         <button type="button" onclick="logout()" class="text-red-400 hover:text-red-300 font-medium">Keluar</button>
       </div>
     </aside>
@@ -99,9 +109,12 @@
       <main class="p-4 md:p-8">
         <!-- HEADER & FILTER TAHUN/BULAN -->
         <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
-          <div>
-            <h2 id="pageTitle" class="text-2xl font-bold text-navy">Dashboard Kepatuhan</h2>
-            <p class="text-xs text-slate-500">Acuan Regulasi: PMK RI No. 27 Tahun 2024 (Bagian II.C) & Sinkronisasi Laporan ePNBP via Nomor Dokumen</p>
+          <div class="flex items-center gap-3.5">
+            <img src="./Logo_Barantin.svg.webp" alt="Logo Badan Karantina Indonesia" class="w-12 h-12 object-contain rounded-full bg-white p-1 border border-slate-200 shadow-sm flex-shrink-0" onerror="this.style.display='none'" />
+            <div>
+              <h2 id="pageTitle" class="text-2xl font-bold text-navy">Dashboard Kepatuhan</h2>
+              <p class="text-xs text-slate-500">Acuan Regulasi: PMK RI No. 27 Tahun 2024 (Bagian II.C) & Sinkronisasi Laporan ePNBP via Nomor Dokumen</p>
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs shadow-sm">
@@ -233,7 +246,7 @@
                 <tr>
                   <th class="p-3">Nomor Dokumen / Periode</th>
                   <th class="p-3">Sheet / Lingkup</th>
-                  <th class="p-3">Komoditas</th>
+                  <th class="p-3">Komoditas & Klasifikasi</th>
                   <th class="p-3 text-right">Est. PMK 27/24</th>
                   <th class="p-3 text-right">PNBP Acuan (ePNBP)</th>
                   <th class="p-3 text-center">Status</th>
@@ -267,34 +280,41 @@
           </div>
         </section>
 
-        <!-- TAB 5: PROPERTIES SERVICE & EKSPOR LAPORAN -->
-        <section id="tab-settings" class="tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-            <h3 class="text-base font-bold text-navy">Konfigurasi PropertiesService (GAS)</h3>
-            <p class="text-xs text-slate-500">ID Spreadsheet unik dan ID Folder Root Google Drive disimpan pada <code>PropertiesService.getScriptProperties()</code> dengan sub-folder <code>Tahun/Bulan</code>.</p>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Spreadsheet ID</label>
-              <input type="text" id="propSpreadsheetId" placeholder="ID Google Spreadsheet..." class="w-full p-2.5 border border-slate-300 rounded-lg text-xs font-mono" />
+        <!-- TAB 5: PROPERTIES SERVICE (SUPER ADMIN ONLY) & EKSPOR LAPORAN -->
+        <section id="tab-settings" class="tab-content hidden space-y-6">
+          <div id="settingsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Panel PropertiesService: Hanya tampil untuk Super Admin -->
+            <div id="superAdminPropertiesPanel" class="hidden bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-navy">Konfigurasi PropertiesService (GAS)</h3>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 font-semibold">Super Admin</span>
+              </div>
+              <p class="text-xs text-slate-500">ID Spreadsheet unik dan ID Folder Root Google Drive disimpan pada <code>PropertiesService.getScriptProperties()</code> dengan struktur folder <code>Tahun/Bulan</code>.</p>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Spreadsheet ID Unik</label>
+                <input type="text" id="propSpreadsheetId" placeholder="ID Google Spreadsheet..." class="w-full p-2.5 border border-slate-300 rounded-lg text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Root Google Drive Folder ID</label>
+                <input type="text" id="propRootFolderId" placeholder="ID Folder Google Drive..." class="w-full p-2.5 border border-slate-300 rounded-lg text-xs font-mono" />
+              </div>
+              <button onclick="savePropertiesConfig()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">
+                Simpan ke PropertiesService
+              </button>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Root Google Drive Folder ID</label>
-              <input type="text" id="propRootFolderId" placeholder="ID Folder Google Drive..." class="w-full p-2.5 border border-slate-300 rounded-lg text-xs font-mono" />
-            </div>
-            <button onclick="savePropertiesConfig()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">
-              Simpan ke PropertiesService
-            </button>
-          </div>
 
-          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-            <h3 class="text-base font-bold text-navy">Ekspor Laporan Terfilter (Tahun & Bulan)</h3>
-            <p class="text-xs text-slate-500">Mengekspor data sesuai pilihan filter Tahun & Bulan aktif beserta nilai PNBP acuan laporan ePNBP.</p>
-            <div class="flex flex-wrap gap-3">
-              <button onclick="exportFilteredExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold">
-                📊 Ekspor Excel (.xlsx)
-              </button>
-              <button onclick="exportFilteredPDF()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold">
-                📄 Ekspor PDF (.pdf)
-              </button>
+            <!-- Panel Ekspor Laporan Terfilter: Tampil untuk semua user terdaftar -->
+            <div id="exportReportPanel" class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+              <h3 class="text-base font-bold text-navy">Ekspor Laporan Terfilter (Tahun & Bulan)</h3>
+              <p class="text-xs text-slate-500">Mengekspor data sesuai pilihan filter Tahun & Bulan aktif beserta nilai PNBP acuan laporan ePNBP dan penyesuaian regulasi.</p>
+              <div class="flex flex-wrap gap-3">
+                <button onclick="exportFilteredExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold">
+                  📊 Ekspor Excel (.xlsx)
+                </button>
+                <button onclick="exportFilteredPDF()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold">
+                  📄 Ekspor PDF (.pdf)
+                </button>
+              </div>
             </div>
           </div>
         </section>
@@ -307,22 +327,70 @@
     </div>
   </div>
 
-  <!-- MODAL DETAIL -->
-  <div id="detailModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl text-xs">
+  <!-- MODAL EDIT PENYESUAIAN REGULASI OLEH USER TERDAFTAR -->
+  <div id="editRegulationModal" class="fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl border border-slate-200 text-xs">
       <div class="flex justify-between items-center border-b pb-3">
-        <h3 id="modalTitle" class="font-bold text-base text-navy">Detail Pemeriksaan</h3>
-        <button onclick="closeModal()" class="text-lg font-bold text-slate-400 hover:text-slate-700">&times;</button>
+        <div>
+          <h3 class="font-bold text-base text-navy">Edit Penyesuaian Regulasi (PMK 27/2024)</h3>
+          <p id="editModalDocLabel" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button onclick="closeEditRegulationModal()" class="text-lg font-bold text-slate-400 hover:text-slate-700">&times;</button>
       </div>
-      <div id="modalBody" class="space-y-2"></div>
-      <div class="text-right pt-2">
-        <button onclick="closeModal()" class="px-4 py-2 bg-navy text-white rounded-lg font-semibold">Tutup</button>
+
+      <input type="hidden" id="editRecordId" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Lingkup Pergerakan</label>
+          <select id="editMovementInput" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
+            <option value="Antararea">Antararea</option>
+            <option value="Ekspor">Ekspor</option>
+            <option value="Impor">Impor</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Status Kepatuhan Regulasi</label>
+          <select id="editStatusInput" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
+            <option value="HIJAU">HIJAU (Sesuai Regulasi)</option>
+            <option value="KUNING">KUNING (Perlu Review)</option>
+            <option value="MERAH">MERAH (Tidak Sesuai)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-semibold text-slate-600 mb-1">Kategori Klasifikasi PMK 27/2024</label>
+        <input type="text" id="editClassificationInput" class="w-full p-2 border border-slate-300 rounded-lg" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Estimasi / Acuan Tarif PMK (Rp)</label>
+          <input type="number" id="editExpectedPnbpInput" step="any" class="w-full p-2 border border-slate-300 rounded-lg font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Nilai PNBP Acuan ePNBP (Rp)</label>
+          <input type="number" id="editActualPnbpInput" step="any" class="w-full p-2 border border-slate-300 rounded-lg font-mono" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-semibold text-slate-600 mb-1">Dasar / Catatan Penyesuaian Regulasi</label>
+        <textarea id="editReasonInput" rows="2" placeholder="Tuliskan dasar pasal/halaman PMK 27/2024 atau alasan koreksi..." class="w-full p-2 border border-slate-300 rounded-lg"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeEditRegulationModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600">Batal</button>
+        <button onclick="submitRegulationEdit()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">
+          Simpan Perubahan Regulasi
+        </button>
       </div>
     </div>
   </div>
 
   <script>
-    const DB_NAME = 'KarantinaCheckDB_v14';
+    const DB_NAME = 'KarantinaCheckDB_v15';
     const STORE_NAME = 'state_store';
 
     function openDB() {
@@ -386,36 +454,54 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW Info:', err));
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
+    }
+
+    function applyRoleVisibility(role) {
+      const isSuperAdmin = role === 'Super Admin';
+      const propPanel = document.getElementById('superAdminPropertiesPanel');
+      const grid = document.getElementById('settingsGrid');
+
+      if (isSuperAdmin) {
+        propPanel.classList.remove('hidden');
+        grid.className = 'grid grid-cols-1 lg:grid-cols-2 gap-6';
+      } else {
+        propPanel.classList.add('hidden');
+        grid.className = 'grid grid-cols-1 max-w-2xl gap-6';
+      }
     }
 
     async function activateSession(userObj) {
       currentUser = userObj;
-      try { localStorage.setItem('kc_user_v14', JSON.stringify(userObj)); } catch (e) {}
+      try { localStorage.setItem('kc_user_v15', JSON.stringify(userObj)); } catch (e) {}
       document.getElementById('loginModal').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       document.getElementById('userNameDisplay').textContent = userObj.nama;
-      document.getElementById('userRoleDisplay').textContent = userObj.role || 'Verifikator';
+      document.getElementById('userRoleDisplay').textContent = userObj.role;
 
-      allRecords = (await dbGet('kc_records_v14')) || [];
-      epnbpByDoc = (await dbGet('kc_epnbp_v14')) || {};
+      applyRoleVisibility(userObj.role);
+
+      allRecords = (await dbGet('kc_records_v15')) || [];
+      epnbpByDoc = (await dbGet('kc_epnbp_v15')) || {};
 
       renderMasterTable();
-      loadPropertiesToUI();
+      if (userObj.role === 'Super Admin') {
+        await loadPropertiesToUI();
+      }
       refreshAllViews();
     }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim();
-      const role = email.includes('super') ? 'Supervisor' : 'Verifikator';
+      const role = document.getElementById('loginRoleSelect').value;
       await activateSession({ email, nama: email.split('@')[0].toUpperCase(), role });
     });
 
     function logout() {
       try {
-        localStorage.removeItem('kc_user_v14');
+        localStorage.removeItem('kc_user_v15');
         sessionStorage.clear();
       } catch (e) {}
       currentUser = null;
@@ -605,15 +691,17 @@
       });
 
       allRecords = [...newRecs, ...allRecords];
-      await dbSet('kc_records_v14', allRecords);
+      await dbSet('kc_records_v15', allRecords);
 
       if (window.APP_CONFIG?.API_URL && !window.APP_CONFIG.API_URL.includes('MASUKKAN_ID')) {
-        await callApi('upload_batch', {
-          file_name: stagedOpFileName,
-          file_base64: stagedOpBase64,
-          user_email: currentUser ? currentUser.email : 'petugas@karantina.go.id',
-          records: stagedOpRecords
-        });
+        try {
+          await callApi('upload_batch', {
+            file_name: stagedOpFileName,
+            file_base64: stagedOpBase64,
+            user_email: currentUser?.email || 'user@karantina.go.id',
+            records: stagedOpRecords
+          });
+        } catch (e) {}
       }
 
       document.getElementById('opPreviewInfo').classList.add('hidden');
@@ -634,24 +722,23 @@
         const ref = epnbpByDoc[rec.doc_number];
         if (ref) {
           matchedCount++;
-          return {
-            ...rec,
-            validation: computeValidation(rec, ref.total_pnbp)
-          };
+          return { ...rec, validation: computeValidation(rec, ref.total_pnbp) };
         }
         return rec;
       });
 
-      await dbSet('kc_epnbp_v14', epnbpByDoc);
-      await dbSet('kc_records_v14', allRecords);
+      await dbSet('kc_epnbp_v15', epnbpByDoc);
+      await dbSet('kc_records_v15', allRecords);
 
       if (window.APP_CONFIG?.API_URL && !window.APP_CONFIG.API_URL.includes('MASUKKAN_ID')) {
-        await callApi('sync_epnbp', {
-          file_name: stagedEpnbpFileName,
-          file_base64: stagedEpnbpBase64,
-          user_email: currentUser ? currentUser.email : 'petugas@karantina.go.id',
-          epnbp_items: stagedEpnbpItems
-        });
+        try {
+          await callApi('sync_epnbp', {
+            file_name: stagedEpnbpFileName,
+            file_base64: stagedEpnbpBase64,
+            user_email: currentUser?.email || 'user@karantina.go.id',
+            epnbp_items: stagedEpnbpItems
+          });
+        } catch (e) {}
       }
 
       alert(`Sinkronisasi selesai: ${Object.keys(epnbpByDoc).length} Nomor Dokumen ePNBP dimuat, ${matchedCount} data operasional tersinkron.`);
@@ -679,8 +766,8 @@
         validation: computeValidation(r, epnbpByDoc[r.doc_number]?.total_pnbp || 0)
       }));
 
-      dbSet('kc_epnbp_v14', epnbpByDoc);
-      dbSet('kc_records_v14', allRecords);
+      dbSet('kc_epnbp_v15', epnbpByDoc);
+      dbSet('kc_records_v15', allRecords);
       refreshAllViews();
     }
 
@@ -754,7 +841,7 @@
       const fStatus = document.getElementById('filterStatus').value;
 
       const list = scoped.filter(r => {
-        const mq = !q || r.doc_number.toLowerCase().includes(q) || r.commodity_name.toLowerCase().includes(q);
+        const mq = !q || r.doc_number.toLowerCase().includes(q) || r.commodity_name.toLowerCase().includes(q) || r.validation.classification_expected.toLowerCase().includes(q);
         const ms = !fSheet || r.worksheet_source === fSheet;
         const mst = !fStatus || r.validation.overall_status === fStatus;
         return mq && ms && mst;
@@ -770,36 +857,95 @@
             <span class="font-semibold">${r.worksheet_source}</span>
             <span class="block text-[11px] text-blue-600">${r.validation.movement_expected}</span>
           </td>
-          <td class="p-3 font-medium">${r.commodity_name}</td>
+          <td class="p-3">
+            <div class="font-medium text-slate-800">${r.commodity_name}</div>
+            <div class="text-[11px] text-slate-500">${r.validation.classification_expected}</div>
+          </td>
           <td class="p-3 text-right font-mono">Rp ${(r.validation.expected_pnbp || 0).toLocaleString('id-ID')}</td>
           <td class="p-3 text-right font-bold text-emerald-700">
             Rp ${(r.validation.actual_pnbp || 0).toLocaleString('id-ID')}
             ${r.validation.epnbp_synced ? '<span class="block text-[10px] text-emerald-600">✓ Tersinkron</span>' : '<span class="block text-[10px] text-slate-400">Belum sinkron</span>'}
           </td>
           <td class="p-3 text-center"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold badge-${r.validation.overall_status}">${r.validation.overall_status}</span></td>
-          <td class="p-3 text-center"><button onclick="openDetail('${r.record_id}')" class="bg-slate-100 hover:bg-blue-600 hover:text-white px-2.5 py-1 rounded font-medium">Detail</button></td>
+          <td class="p-3 text-center">
+            <button onclick="openEditRegulationModal('${r.record_id}')" class="bg-amber-100 hover:bg-amber-500 hover:text-white text-amber-900 px-2.5 py-1 rounded font-semibold transition">
+              ✏️ Edit Regulasi
+            </button>
+          </td>
         </tr>
       `).join('') || `<tr><td colspan="7" class="p-6 text-center text-slate-400">Tidak ada data pada periode/filter ini.</td></tr>`;
     }
 
-    function openDetail(id) {
-      const r = allRecords.find(x => x.record_id === id);
-      if (!r) return;
-      document.getElementById('modalTitle').textContent = `Nomor Dokumen: ${r.doc_number}`;
-      document.getElementById('modalBody').innerHTML = `
-        <p><strong>Komoditas:</strong> ${r.commodity_name} (${r.worksheet_source})</p>
-        <p><strong>Periode:</strong> ${r.period_year}-${r.period_month}</p>
-        <p><strong>Estimasi PMK 27/2024:</strong> Rp ${r.validation.expected_pnbp.toLocaleString('id-ID')}</p>
-        <p><strong>Nilai PNBP Acuan (ePNBP):</strong> Rp ${r.validation.actual_pnbp.toLocaleString('id-ID')}</p>
-        <p><strong>Catatan:</strong> ${(r.validation.notes || ['Sesuai ketentuan']).join(' ')}</p>
-      `;
-      document.getElementById('detailModal').classList.remove('hidden');
-      document.getElementById('detailModal').classList.add('flex');
+    function openEditRegulationModal(recordId) {
+      if (!currentUser) {
+        alert('Silakan login sebagai pengguna terdaftar terlebih dahulu.');
+        return;
+      }
+      const rec = allRecords.find(r => r.record_id === recordId);
+      if (!rec) return;
+
+      document.getElementById('editRecordId').value = rec.record_id;
+      document.getElementById('editModalDocLabel').textContent = `No. Dokumen: ${rec.doc_number} • Komoditas: ${rec.commodity_name}`;
+      document.getElementById('editMovementInput').value = rec.validation.movement_expected || 'Antararea';
+      document.getElementById('editStatusInput').value = rec.validation.overall_status || 'KUNING';
+      document.getElementById('editClassificationInput').value = rec.validation.classification_expected || '';
+      document.getElementById('editExpectedPnbpInput').value = rec.validation.expected_pnbp || 0;
+      document.getElementById('editActualPnbpInput').value = rec.validation.actual_pnbp || 0;
+      document.getElementById('editReasonInput').value = '';
+
+      const modal = document.getElementById('editRegulationModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    function closeModal() {
-      document.getElementById('detailModal').classList.add('hidden');
-      document.getElementById('detailModal').classList.remove('flex');
+    function closeEditRegulationModal() {
+      const modal = document.getElementById('editRegulationModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitRegulationEdit() {
+      const recordId = document.getElementById('editRecordId').value;
+      const idx = allRecords.findIndex(r => r.record_id === recordId);
+      if (idx === -1) return;
+
+      const movUpdated = document.getElementById('editMovementInput').value;
+      const statusUpdated = document.getElementById('editStatusInput').value;
+      const classUpdated = document.getElementById('editClassificationInput').value.trim();
+      const expPnbpUpdated = Number(document.getElementById('editExpectedPnbpInput').value) || 0;
+      const actPnbpUpdated = Number(document.getElementById('editActualPnbpInput').value) || 0;
+      const reason = document.getElementById('editReasonInput').value.trim() || 'Penyesuaian regulasi oleh petugas terdaftar';
+
+      allRecords[idx].validation.movement_expected = movUpdated;
+      allRecords[idx].validation.overall_status = statusUpdated;
+      allRecords[idx].validation.classification_expected = classUpdated;
+      allRecords[idx].validation.expected_pnbp = expPnbpUpdated;
+      allRecords[idx].validation.actual_pnbp = actPnbpUpdated;
+      allRecords[idx].validation.notes = [
+        ...(allRecords[idx].validation.notes || []),
+        `[Koreksi Regulasi oleh ${currentUser.nama} (${currentUser.role})]: ${reason}`
+      ];
+
+      await dbSet('kc_records_v15', allRecords);
+
+      if (window.APP_CONFIG?.API_URL && !window.APP_CONFIG.API_URL.includes('MASUKKAN_ID')) {
+        try {
+          await callApi('save_regulation_edit', {
+            record_id: allRecords[idx].record_id,
+            doc_number: allRecords[idx].doc_number,
+            movement_updated: movUpdated,
+            classification_updated: classUpdated,
+            expected_pnbp_updated: expPnbpUpdated,
+            actual_pnbp_updated: actPnbpUpdated,
+            status_updated: statusUpdated,
+            reason,
+            actor_email: currentUser.email
+          });
+        } catch (e) {}
+      }
+
+      closeEditRegulationModal();
+      refreshAllViews();
     }
 
     function renderMasterTable() {
@@ -816,6 +962,7 @@
     }
 
     async function loadPropertiesToUI() {
+      if (currentUser?.role !== 'Super Admin') return;
       if (window.APP_CONFIG?.API_URL && !window.APP_CONFIG.API_URL.includes('MASUKKAN_ID')) {
         try {
           const res = await callApi('get_properties');
@@ -828,11 +975,24 @@
     }
 
     async function savePropertiesConfig() {
+      if (!currentUser || currentUser.role !== 'Super Admin') {
+        alert('Akses ditolak: hanya role Super Admin yang dapat mengubah konfigurasi PropertiesService.');
+        return;
+      }
       const spreadsheet_id = document.getElementById('propSpreadsheetId').value.trim();
       const root_folder_id = document.getElementById('propRootFolderId').value.trim();
       if (window.APP_CONFIG?.API_URL && !window.APP_CONFIG.API_URL.includes('MASUKKAN_ID')) {
-        await callApi('set_properties', { spreadsheet_id, root_folder_id });
-        alert('Konfigurasi ID Spreadsheet & Folder Google Drive tersimpan ke PropertiesService.');
+        const res = await callApi('set_properties', {
+          spreadsheet_id,
+          root_folder_id,
+          actor_email: currentUser.email,
+          actor_role: currentUser.role
+        });
+        if (res.success) {
+          alert('Konfigurasi ID Spreadsheet & Folder Google Drive tersimpan ke PropertiesService.');
+        } else {
+          alert('Gagal menyimpan: ' + res.message);
+        }
       } else {
         alert('Atur URL Web App GAS di config.js terlebih dahulu untuk menyimpan ke PropertiesService.');
       }
@@ -847,7 +1007,9 @@
         'Nomor Dokumen': r.doc_number,
         'Periode': `${r.period_year}-${r.period_month}`,
         'Sheet': r.worksheet_source,
+        'Lingkup': r.validation.movement_expected,
         'Komoditas': r.commodity_name,
+        'Klasifikasi PMK': r.validation.classification_expected,
         'Estimasi PMK (Rp)': r.validation.expected_pnbp,
         'PNBP Acuan ePNBP (Rp)': r.validation.actual_pnbp,
         'Status': r.validation.overall_status
@@ -884,7 +1046,7 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       try {
-        const saved = localStorage.getItem('kc_user_v14');
+        const saved = localStorage.getItem('kc_user_v15');
         if (saved) {
           await activateSession(JSON.parse(saved));
         }
