@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KARANTINA CHECK v1.5 | BBKHIT Kalimantan Timur</title>
-  <link rel="icon" type="image/webp" href="./Logo_Barantin.svg.webp" />
-  <link rel="manifest" href="./manifest.json" />
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='60' fill='%23142B4A' stroke='%23F59E0B' stroke-width='6'/%3E%3Ctext x='64' y='74' font-family='Arial,sans-serif' font-size='34' font-weight='bold' fill='%23FBBF24' text-anchor='middle'%3EBARANTIN%3C/text%3E%3C/svg%3E" />
+  <link id="manifestLink" rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#142B4A" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -29,6 +29,40 @@
     .badge-KUNING { background-color: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
     .badge-ABU-ABU { background-color: #E2E8F0; color: #334155; border: 1px solid #CBD5E1; }
   </style>
+  <script>
+    // Logo SVG emblem Barantin inline agar selalu tampil tanpa 404, dengan fallback ke file lokal jika ada
+    const BARANTIN_FALLBACK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='94' fill='%232B1210' stroke='%23FBBF24' stroke-width='8'/%3E%3Ccircle cx='100' cy='100' r='70' fill='%230E3A3F' stroke='%23FBBF24' stroke-width='3'/%3E%3Cpath d='M100 45 L128 88 L112 92 L124 135 L100 122 L76 135 L88 92 L72 88 Z' fill='%23FBBF24'/%3E%3Crect x='76' y='74' width='48' height='48' rx='4' fill='%23DC2626' stroke='%23111827' stroke-width='2'/%3E%3Cpath d='M100 74 V122 M76 98 H124' stroke='%23FFFFFF' stroke-width='2'/%3E%3Ccircle cx='100' cy='98' r='7' fill='%23111827'/%3E%3Ctext x='100' y='34' font-family='Arial,sans-serif' font-size='13' font-weight='bold' fill='%23FBBF24' text-anchor='middle' letter-spacing='2'%3EBARANTIN%3C/text%3E%3Ctext x='100' y='176' font-family='Arial,sans-serif' font-size='12' font-weight='bold' fill='%23FBBF24' text-anchor='middle' letter-spacing='1.5'%3EINDONESIA%3C/text%3E%3C/svg%3E";
+
+    function applyLogoElement(imgEl) {
+      if (!imgEl) return;
+      imgEl.src = BARANTIN_FALLBACK_SVG;
+      const probe = new Image();
+      probe.onload = () => { imgEl.src = './Logo_Barantin.svg.webp'; };
+      probe.src = './Logo_Barantin.svg.webp';
+    }
+
+    // Fallback manifest blob jika ./manifest.json mengembalikan 404
+    (async function ensureManifest() {
+      try {
+        const resp = await fetch('./manifest.json', { cache: 'no-store' });
+        if (!resp.ok) {
+          const manifestObj = {
+            name: 'KARANTINA CHECK - Validasi Klasifikasi & Tarif PNBP',
+            short_name: 'KarantinaCheck',
+            start_url: './',
+            scope: './',
+            display: 'standalone',
+            background_color: '#142B4A',
+            theme_color: '#142B4A',
+            icons: [{ src: BARANTIN_FALLBACK_SVG, sizes: '200x200', type: 'image/svg+xml' }]
+          };
+          const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifestObj)], { type: 'application/json' }));
+          const link = document.getElementById('manifestLink');
+          if (link) link.href = blobUrl;
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body class="text-slate-800 antialiased flex flex-col min-h-screen">
 
@@ -36,7 +70,7 @@
   <div id="loginModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="bg-navy p-6 text-white text-center flex flex-col items-center">
-        <img src="./Logo_Barantin.svg.webp" alt="Logo Badan Karantina Indonesia" class="w-16 h-16 object-contain rounded-full bg-white/95 p-1 shadow mb-3" onerror="this.style.display='none'" />
+        <img id="loginLogo" alt="Logo Badan Karantina Indonesia" class="w-16 h-16 object-contain rounded-full bg-white/95 p-1 shadow mb-3" />
         <h1 class="text-xl font-bold tracking-wide">KARANTINA CHECK v1.5</h1>
         <p class="text-xs text-slate-300 mt-1">Validasi Klasifikasi & Tarif PNBP (PMK 27/2024)</p>
         <p class="text-[11px] text-blue-300 mt-0.5">BBKHIT Kalimantan Timur</p>
@@ -73,7 +107,7 @@
     <aside class="bg-navy text-white w-full md:w-64 flex-shrink-0 flex flex-col justify-between">
       <div>
         <div class="p-5 border-b border-slate-700/70 flex items-center gap-3">
-          <img src="./Logo_Barantin.svg.webp" alt="Logo Barantin" class="w-9 h-9 object-contain rounded-full bg-white p-0.5 flex-shrink-0" onerror="this.style.display='none'" />
+          <img id="sidebarLogo" alt="Logo Barantin" class="w-9 h-9 object-contain rounded-full bg-white p-0.5 flex-shrink-0" />
           <div>
             <span class="font-bold text-sm tracking-wider block leading-tight">KARANTINA CHECK</span>
             <span class="text-[11px] text-slate-400 block mt-0.5">BBKHIT Kaltim • v1.5</span>
@@ -110,7 +144,7 @@
         <!-- HEADER & FILTER TAHUN/BULAN -->
         <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
           <div class="flex items-center gap-3.5">
-            <img src="./Logo_Barantin.svg.webp" alt="Logo Badan Karantina Indonesia" class="w-12 h-12 object-contain rounded-full bg-white p-1 border border-slate-200 shadow-sm flex-shrink-0" onerror="this.style.display='none'" />
+            <img id="headerLogo" alt="Logo Badan Karantina Indonesia" class="w-12 h-12 object-contain rounded-full bg-white p-1 border border-slate-200 shadow-sm flex-shrink-0" />
             <div>
               <h2 id="pageTitle" class="text-2xl font-bold text-navy">Dashboard Kepatuhan</h2>
               <p class="text-xs text-slate-500">Acuan Regulasi: PMK RI No. 27 Tahun 2024 (Bagian II.C) & Sinkronisasi Laporan ePNBP via Nomor Dokumen</p>
@@ -283,7 +317,6 @@
         <!-- TAB 5: PROPERTIES SERVICE (SUPER ADMIN ONLY) & EKSPOR LAPORAN -->
         <section id="tab-settings" class="tab-content hidden space-y-6">
           <div id="settingsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Panel PropertiesService: Hanya tampil untuk Super Admin -->
             <div id="superAdminPropertiesPanel" class="hidden bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
               <div class="flex items-center justify-between">
                 <h3 class="text-base font-bold text-navy">Konfigurasi PropertiesService (GAS)</h3>
@@ -303,7 +336,6 @@
               </button>
             </div>
 
-            <!-- Panel Ekspor Laporan Terfilter: Tampil untuk semua user terdaftar -->
             <div id="exportReportPanel" class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
               <h3 class="text-base font-bold text-navy">Ekspor Laporan Terfilter (Tahun & Bulan)</h3>
               <p class="text-xs text-slate-500">Mengekspor data sesuai pilihan filter Tahun & Bulan aktif beserta nilai PNBP acuan laporan ePNBP dan penyesuaian regulasi.</p>
@@ -320,7 +352,6 @@
         </section>
       </main>
 
-      <!-- FOOTER -->
       <footer class="px-4 md:px-8 py-3 border-t border-slate-200 bg-white text-center text-xs text-slate-500">
         Created with ❤️ by Twins
       </footer>
@@ -390,6 +421,10 @@
   </div>
 
   <script>
+    applyLogoElement(document.getElementById('loginLogo'));
+    applyLogoElement(document.getElementById('sidebarLogo'));
+    applyLogoElement(document.getElementById('headerLogo'));
+
     const DB_NAME = 'KarantinaCheckDB_v15';
     const STORE_NAME = 'state_store';
 
