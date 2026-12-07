@@ -1,8 +1,9 @@
-const CACHE_NAME = 'karantina-check-pwa-v1.3.0';
+const CACHE_NAME = 'karantina-check-pwa-v1.4.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './config.js'
+  './config.js',
+  './manifest.json'
 ];
 
 self.addEventListener('install', event => {
