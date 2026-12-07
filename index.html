@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KARANTINA CHECK | BBKHIT Kalimantan Timur</title>
-  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23142B4A'/%3E%3Cpath d='M18 33l9 9 20-20' stroke='%2316A34A' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#142B4A" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="config.js"></script>
+  <script src="./config.js"></script>
   <style>
     :root {
       --primary-navy: #142B4A;
@@ -40,7 +41,7 @@
         </div>
         <h1 class="text-xl font-bold tracking-wide">KARANTINA CHECK</h1>
         <p class="text-xs text-slate-300 mt-1">Sistem Validasi Klasifikasi & Tarif PNBP (PMK 27/2024)</p>
-        <p class="text-[11px] text-blue-300 mt-0.5">BBKHIT Kalimantan Timur</p>
+        <p class="text-[11px] text-blue-300 mt-0.5">BBKHIT Kalimantan Timur • v1.3.0</p>
       </div>
       <form id="loginForm" class="p-6 space-y-4">
         <div>
@@ -100,8 +101,8 @@
 
       <div class="p-4 border-t border-slate-700/70 text-xs">
         <div id="connectionBadge" class="mb-3 px-2.5 py-1.5 rounded bg-slate-800 text-slate-300 flex items-center justify-between">
-          <span>Mode Mesin:</span>
-          <span id="modeLabel" class="font-semibold text-amber-400">Hybrid Lokal</span>
+          <span>Storage:</span>
+          <span id="modeLabel" class="font-semibold text-emerald-400">IndexedDB Ready</span>
         </div>
         <div class="flex items-center justify-between">
           <div>
@@ -122,9 +123,12 @@
           <h2 id="pageTitle" class="text-2xl font-bold text-navy">Dashboard Kepatuhan</h2>
           <p class="text-xs text-slate-500">Dasar Hukum: Lampiran PMK RI Nomor 27 Tahun 2024 — Bagian II.C (Jasa Tindakan Karantina Tumbuhan)</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="clearStoredRecords()" class="text-xs bg-white border border-red-200 hover:bg-red-50 text-red-600 px-3 py-2 rounded-lg font-medium shadow-sm">
+            🗑️ Reset Data Lokal
+          </button>
           <button onclick="loadSampleDataset()" class="text-xs bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-3 py-2 rounded-lg font-medium shadow-sm">
-            ⚡ Muat 34 Data Uji (Nov 2026)
+            ⚡ Muat Data Uji
           </button>
           <button onclick="switchTab('upload')" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg font-medium shadow-sm">
             + Upload Excel (.xlsx)
@@ -134,7 +138,6 @@
 
       <!-- TAB 1: DASHBOARD -->
       <section id="tab-dashboard" class="tab-content space-y-6">
-        <!-- KPI CARDS -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <p class="text-xs font-medium text-slate-500">Total Data Diperiksa</p>
@@ -163,7 +166,6 @@
           </div>
         </div>
 
-        <!-- CHARTS -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <h3 class="text-sm font-bold text-navy mb-3">Hasil Pemeriksaan per Worksheet (DOKEL, DOMAS, EKSPOR, IMPOR)</h3>
@@ -180,18 +182,17 @@
       <section id="tab-upload" class="tab-content hidden space-y-6">
         <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
           <h3 class="text-base font-bold text-navy mb-1">Unggah File Ekspor Operasional Karantina (.xlsx)</h3>
-          <p class="text-xs text-slate-500 mb-4">Sistem membaca otomatis worksheet <strong>DOKEL, DOMAS, EKSPOR, IMPOR</strong> (Header baris ke-8, Data mulai baris ke-9, 63 kolom).</p>
+          <p class="text-xs text-slate-500 mb-4">Sistem membaca otomatis worksheet <strong>DOKEL, DOMAS, EKSPOR, IMPOR</strong> (Header baris ke-8, Data mulai baris ke-9).</p>
           
           <div class="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-blue-500 transition bg-slate-50">
             <input type="file" id="excelFileInput" accept=".xlsx,.xls" class="hidden" />
             <label for="excelFileInput" class="cursor-pointer inline-flex flex-col items-center">
               <span class="text-4xl mb-2">📂</span>
               <span class="text-sm font-semibold text-blue-600">Pilih File Excel (.xlsx) dari Perangkat</span>
-              <span class="text-xs text-slate-400 mt-1">Contoh: KOMPILASI OPERASIONAL KT NOVEMBER 2026.xlsx</span>
+              <span class="text-xs text-slate-400 mt-1">Mendukung ribuan baris data melalui penyimpanan IndexedDB</span>
             </label>
           </div>
 
-          <!-- PREVIEW & EKSEKUSI -->
           <div id="uploadPreviewBox" class="hidden mt-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 bg-blue-50 p-3.5 rounded-lg border border-blue-200">
               <div>
@@ -208,7 +209,7 @@
                   <tr>
                     <th class="p-2.5">Sheet</th>
                     <th class="p-2.5">No. Aju</th>
-                    <th class="p-2.5">Asal -> Tujuan</th>
+                    <th class="p-2.5">Asal &rarr; Tujuan</th>
                     <th class="p-2.5">Klasifikasi Input</th>
                     <th class="p-2.5">Komoditas</th>
                     <th class="p-2.5 text-right">Netto/Vol</th>
@@ -325,7 +326,7 @@
     </main>
   </div>
 
-  <!-- MODAL DETAIL PEMERIKSAAN (4 BAGIAN SESUAI PRD SECTION 4.6) -->
+  <!-- MODAL DETAIL PEMERIKSAAN -->
   <div id="detailModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
       <div class="bg-navy text-white p-4 px-6 flex items-center justify-between sticky top-0">
@@ -341,7 +342,51 @@
 
   <script>
     // =========================================================================
-    // REFERENSI LENGKAP PMK NO. 27 TAHUN 2024 (BAGIAN II.C - HALAMAN 32-40)
+    // INDEXEDDB STORAGE ENGINE (MENGATASI QUOTA EXCEEDED PADA LOCALSTORAGE)
+    // =========================================================================
+    const DB_NAME = 'KarantinaCheckDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'app_state';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbSet(key, value) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(value, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbGet(key) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // Bersihkan sisa localStorage lama yang penuh agar tidak memicu error lagi
+    try { localStorage.removeItem('kc_records'); } catch (e) {}
+
+    // =========================================================================
+    // REFERENSI PMK NO. 27 TAHUN 2024 (BAGIAN II.C - HALAMAN 32-40)
     // =========================================================================
     const PMK_27_2024_MASTER = [
       { tariff_id: 'TRF-001', service_category: 'Pemeriksaan', commodity_category: 'Tumbuhan dan Benih - Pohon (termasuk stumb)', movement_category: 'Impor', tariff_unit: 'per batang', tariff_amount: 200, page_reference: 'Hal. 32' },
@@ -380,7 +425,6 @@
       { tariff_id: 'TRF-061', service_category: 'Dokumen', commodity_category: 'Dokumen Tindakan Karantina (Sertifikat KT)', movement_category: 'Impor/Ekspor/Antararea', tariff_unit: 'per sertifikat', tariff_amount: 5000, page_reference: 'Hal. 40' }
     ];
 
-    // STATE APLIKASI
     let currentUser = null;
     let allRecords = [];
     let stagedRecords = [];
@@ -390,10 +434,9 @@
     let wsChartInstance = null;
     let movChartInstance = null;
 
-    // SERVICE WORKER REGISTRATION (PWA)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW Error:', err));
+        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW Info:', err));
       });
     }
 
@@ -417,23 +460,23 @@
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value.trim();
 
-      const isApiConfigured = APP_CONFIG.API_URL && !APP_CONFIG.API_URL.includes('MASUKKAN_ID');
+      const cfg = window.APP_CONFIG || {};
+      const isApiConfigured = cfg.API_URL && !cfg.API_URL.includes('MASUKKAN_ID');
       if (isApiConfigured) {
         try {
           const res = await callApi('login', { email, password });
           if (res.success) {
-            setAuthenticatedUser(res.data, 'Cloud GAS Connected');
+            await setAuthenticatedUser(res.data, 'GAS + IndexedDB');
             return;
           }
-        } catch (err) { console.warn('Fallback ke auth lokal:', err); }
+        } catch (err) { console.warn('Fallback auth lokal:', err); }
       }
 
-      // Local Auth Fallback
       const role = email.includes('super') ? 'Supervisor' : (email.includes('admin') ? 'Super Admin' : 'Verifikator');
-      setAuthenticatedUser({ email, nama: email.split('@')[0].toUpperCase(), role }, 'Offline / Local Engine');
+      await setAuthenticatedUser({ email, nama: email.split('@')[0].toUpperCase(), role }, 'IndexedDB Lokal');
     });
 
-    function setAuthenticatedUser(user, modeText) {
+    async function setAuthenticatedUser(user, modeText) {
       currentUser = user;
       localStorage.setItem('kc_user', JSON.stringify(user));
       document.getElementById('loginModal').classList.add('hidden');
@@ -442,13 +485,17 @@
       document.getElementById('userRoleDisplay').textContent = user.role;
       document.getElementById('modeLabel').textContent = modeText;
 
-      // Muat data tersimpan di localStorage jika ada
-      const saved = localStorage.getItem('kc_records');
-      if (saved) allRecords = JSON.parse(saved);
-      const savedLogs = localStorage.getItem('kc_logs');
-      if (savedLogs) auditLogs = JSON.parse(savedLogs);
+      // Muat data dari IndexedDB (kapasitas besar)
+      try {
+        const saved = await dbGet('kc_records');
+        if (Array.isArray(saved)) allRecords = saved;
+        const savedLogs = await dbGet('kc_logs');
+        if (Array.isArray(savedLogs)) auditLogs = savedLogs;
+      } catch (err) {
+        console.warn('IndexedDB read warning:', err);
+      }
 
-      addAuditLog('LOGIN', user.email, `Masuk sebagai ${user.role}`);
+      await addAuditLog('LOGIN', user.email, `Masuk sebagai ${user.role}`);
       renderMasterTable();
       refreshAllViews();
     }
@@ -456,6 +503,14 @@
     function logout() {
       localStorage.removeItem('kc_user');
       location.reload();
+    }
+
+    async function clearStoredRecords() {
+      if (!confirm('Hapus seluruh data hasil validasi dari penyimpanan lokal browser?')) return;
+      allRecords = [];
+      await dbSet('kc_records', []);
+      await addAuditLog('CLEAR_LOCAL_DATA', 'IndexedDB', 'Membersihkan cache data validasi lokal');
+      refreshAllViews();
     }
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -487,7 +542,7 @@
     }
 
     // =========================================================================
-    // PARSING EXCEL (SHEETJS - 4 WORKSHEET, HEADER BARIS 8, DATA BARIS 9)
+    // PARSING EXCEL (SHEETJS - RINGAN TANPA MENYIMPAN DUMP 63 KOLOM MENTAH)
     // =========================================================================
     document.getElementById('excelFileInput').addEventListener('change', function(e) {
       const file = e.target.files[0];
@@ -497,9 +552,13 @@
       const reader = new FileReader();
       reader.onload = function(evt) {
         const data = new Uint8Array(evt.target.result);
-        // Simpan base64 untuk dikirim ke Google Drive via GAS
+        
+        // Encode base64 aman untuk file besar (chunked)
         let binary = '';
-        for (let i = 0; i < data.byteLength; i++) binary += String.fromCharCode(data[i]);
+        const chunkSize = 0x8000;
+        for (let i = 0; i < data.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, data.subarray(i, i + chunkSize));
+        }
         stagedFileBase64 = btoa(binary);
 
         const workbook = XLSX.read(data, { type: 'array' });
@@ -508,13 +567,12 @@
 
         targetSheets.forEach(sheetName => {
           if (!workbook.Sheets[sheetName]) return;
-          // range: 7 artinya membaca mulai baris ke-8 (index 7) sebagai header sesuai PRD 4.2
           const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { range: 7, defval: '' });
           
           rows.forEach((r, idx) => {
             const noAju = findCol(r, ['no. aju', 'no aju', 'nomor pengajuan', 'no_aju']);
             const komoditas = findCol(r, ['komoditas', 'nama komoditas', 'media pembawa']);
-            if (!noAju && !komoditas) return; // Abaikan baris kosong
+            if (!noAju && !komoditas) return;
 
             stagedRecords.push({
               worksheet_source: sheetName,
@@ -531,8 +589,7 @@
               volume: parseFloat(findCol(r, ['volume', 'vol lain', 'jumlah'])) || 0,
               unit: String(findCol(r, ['satuan', 'unit']) || 'kg'),
               goods_value: parseFloat(findCol(r, ['harga barang', 'nilai barang'])) || 0,
-              actual_tariff: parseFloat(findCol(r, ['tarif pnbp', 'pnbp aktual', 'tarif aktual'])) || 0,
-              raw: r
+              actual_tariff: parseFloat(findCol(r, ['tarif pnbp', 'pnbp aktual', 'tarif aktual'])) || 0
             });
           });
         });
@@ -570,7 +627,7 @@
     }
 
     // =========================================================================
-    // VALIDATION ENGINE (PMK 27/2024 - FRONTEND & BACKEND SYNC)
+    // VALIDATION ENGINE (PMK 27/2024)
     // =========================================================================
     function validateRecordClient(rec) {
       const findings = [];
@@ -581,7 +638,6 @@
       const qty = rec.net_weight > 0 ? rec.net_weight : rec.volume;
       const unit = (rec.unit || 'kg').toLowerCase();
 
-      // 1. Cek Ruang Lingkup Pergerakan
       let expectedMovement = 'Antararea';
       if (origCountry !== 'INDONESIA' && origCountry !== 'ID' && origCountry !== '') expectedMovement = 'Impor';
       else if (destCountry !== 'INDONESIA' && destCountry !== 'ID' && destCountry !== '') expectedMovement = 'Ekspor';
@@ -598,7 +654,6 @@
         findings.push(`Worksheet IMPOR namun negara asal adalah ${origCountry}.`);
       }
 
-      // 2. Pencocokan Klasifikasi PMK 27/2024 Bagian II.C
       let expectedClass = 'Belum Terklasifikasi';
       if (combinedText.includes('benih') || combinedText.includes('bibit')) {
         if (combinedText.includes('padi')) expectedClass = 'Benih Biji - Padi-padian';
@@ -678,66 +733,58 @@
       if (stagedRecords.length === 0) return;
       const btn = document.getElementById('btnRunValidation');
       btn.disabled = true;
-      btn.textContent = 'Memproses Validasi...';
+      btn.textContent = 'Memproses & Menyimpan...';
 
-      const batchId = 'BATCH-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-      const processed = stagedRecords.map((r, i) => ({
-        ...r,
-        record_id: `REC-${batchId.slice(-4)}-${String(i + 1).padStart(3, '0')}`,
-        batch_id: batchId,
-        validation: validateRecordClient(r)
-      }));
+      try {
+        const batchId = 'BATCH-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+        const processed = stagedRecords.map((r, i) => ({
+          ...r,
+          record_id: `REC-${batchId.slice(-4)}-${String(i + 1).padStart(3, '0')}`,
+          batch_id: batchId,
+          validation: validateRecordClient(r)
+        }));
 
-      allRecords = [...processed, ...allRecords];
-      localStorage.setItem('kc_records', JSON.stringify(allRecords));
-      addAuditLog('VALIDATE_BATCH', batchId, `Memvalidasi ${processed.length} data dari ${stagedFileName}`);
+        allRecords = [...processed, ...allRecords];
+        await dbSet('kc_records', allRecords);
+        await addAuditLog('VALIDATE_BATCH', batchId, `Memvalidasi ${processed.length} data dari ${stagedFileName}`);
 
-      // Sinkronisasi ke Google Apps Script jika terkonfigurasi
-      const isApiConfigured = APP_CONFIG.API_URL && !APP_CONFIG.API_URL.includes('MASUKKAN_ID');
-      if (isApiConfigured) {
-        try {
-          await callApi('upload_batch', {
-            file_name: stagedFileName,
-            file_base64: stagedFileBase64,
-            user_email: currentUser.email,
-            records: stagedRecords
-          });
-        } catch (err) { console.warn('Sync GAS tertunda:', err); }
+        const cfg = window.APP_CONFIG || {};
+        const isApiConfigured = cfg.API_URL && !cfg.API_URL.includes('MASUKKAN_ID');
+        if (isApiConfigured) {
+          try {
+            await callApi('upload_batch', {
+              file_name: stagedFileName,
+              file_base64: stagedFileBase64,
+              user_email: currentUser ? currentUser.email : 'petugas@karantina.go.id',
+              records: stagedRecords
+            });
+          } catch (err) { console.warn('Sync GAS tertunda:', err); }
+        }
+
+        stagedRecords = [];
+        stagedFileBase64 = '';
+        document.getElementById('uploadPreviewBox').classList.add('hidden');
+        refreshAllViews();
+        switchTab('monitoring');
+      } catch (err) {
+        alert('Terjadi kendala saat menyimpan batch: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '▶ Jalankan Mesin Validasi PMK 27/2024';
       }
-
-      btn.disabled = false;
-      btn.textContent = '▶ Jalankan Mesin Validasi PMK 27/2024';
-      document.getElementById('uploadPreviewBox').classList.add('hidden');
-      refreshAllViews();
-      switchTab('monitoring');
     }
 
-    // =========================================================================
-    // DATASET UJI 34 RECORD (REPRESENTASI FILE EXCEL NOV 2026)
-    // =========================================================================
     function loadSampleDataset() {
       const samples = [
-        // DOMAS (10 Data)
         { worksheet_source: 'DOMAS', application_number: '20261101-DOMAS-001', application_date: '2026-11-02', origin_country: 'INDONESIA', origin_region: 'Sulawesi Selatan', destination_country: 'INDONESIA', destination_region: 'Balikpapan', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Buah Pisang Segar', hs_code: '0803.90.10', net_weight: 3720, volume: 3720, unit: 'kg', goods_value: 29760000, actual_tariff: 18600 },
         { worksheet_source: 'DOMAS', application_number: '20261102-DOMAS-002', application_date: '2026-11-03', origin_country: 'INDONESIA', origin_region: 'Jawa Timur', destination_country: 'INDONESIA', destination_region: 'Samarinda', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Bawang Merah Umbi', hs_code: '0703.10.29', net_weight: 5000, volume: 5000, unit: 'kg', goods_value: 125000000, actual_tariff: 10000 },
-        { worksheet_source: 'DOMAS', application_number: '20261103-DOMAS-003', application_date: '2026-11-04', origin_country: 'INDONESIA', origin_region: 'Jawa Tengah', destination_country: 'INDONESIA', destination_region: 'Bontang', input_classification: 'Benih', commodity_name: 'Benih Padi Inpari 32', hs_code: '1006.10.10', net_weight: 1000, volume: 1000, unit: 'kg', goods_value: 15000000, actual_tariff: 50000 },
-        { worksheet_source: 'DOMAS', application_number: '20261104-DOMAS-004', application_date: '2026-11-05', origin_country: 'MALAYSIA', origin_region: 'Tawau', destination_country: 'INDONESIA', destination_region: 'Tarakan', input_classification: 'Buah segar', commodity_name: 'Buah Jeruk Mandarin', hs_code: '0805.21.00', net_weight: 2000, volume: 2000, unit: 'kg', goods_value: 40000000, actual_tariff: 10000 }, // Sengaja salah sheet (seharusnya IMPOR -> MERAH)
-        { worksheet_source: 'DOMAS', application_number: '20261105-DOMAS-005', application_date: '2026-11-06', origin_country: 'INDONESIA', origin_region: 'Bali', destination_country: 'INDONESIA', destination_region: 'Balikpapan', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Buah Salak Pondoh', hs_code: '0810.90.20', net_weight: 1500, volume: 1500, unit: 'kg', goods_value: 22500000, actual_tariff: 7500 },
-        // DOKEL (10 Data)
+        { worksheet_source: 'DOMAS', application_number: '20261104-DOMAS-004', application_date: '2026-11-05', origin_country: 'MALAYSIA', origin_region: 'Tawau', destination_country: 'INDONESIA', destination_region: 'Tarakan', input_classification: 'Buah segar', commodity_name: 'Buah Jeruk Mandarin', hs_code: '0805.21.00', net_weight: 2000, volume: 2000, unit: 'kg', goods_value: 40000000, actual_tariff: 10000 },
         { worksheet_source: 'DOKEL', application_number: '20261106-DOKEL-001', application_date: '2026-11-07', origin_country: 'INDONESIA', origin_region: 'Kutai Kartanegara', destination_country: 'INDONESIA', destination_region: 'Jawa Timur', input_classification: 'Produk tumbuhan', commodity_name: 'Crude Palm Oil (CPO)', hs_code: '1511.10.00', net_weight: 250000, volume: 250000, unit: 'kg', goods_value: 3250000000, actual_tariff: 250000 },
-        { worksheet_source: 'DOKEL', application_number: '20261107-DOKEL-002', application_date: '2026-11-08', origin_country: 'INDONESIA', origin_region: 'Samarinda', destination_country: 'INDONESIA', destination_region: 'Sulawesi Selatan', input_classification: 'Produk tumbuhan', commodity_name: 'Hasil Olahan Kayu Plywood', hs_code: '4412.31.00', net_weight: 18000, volume: 30, unit: 'm3', goods_value: 180000000, actual_tariff: 30000 },
-        { worksheet_source: 'DOKEL', application_number: '20261108-DOKEL-003', application_date: '2026-11-09', origin_country: 'INDONESIA', origin_region: 'Paser', destination_country: 'INDONESIA', destination_region: 'Jakarta', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Biji Lada Putih', hs_code: '0904.11.10', net_weight: 10000, volume: 10, unit: 'ton', goods_value: 850000000, actual_tariff: 2500 },
-        { worksheet_source: 'DOKEL', application_number: '20261109-DOKEL-004', application_date: '2026-11-10', origin_country: 'INDONESIA', origin_region: 'Berau', destination_country: 'INDONESIA', destination_region: 'Surabaya', input_classification: 'Media pembawa lain', commodity_name: 'Sarang Walet Kotor (Unclassified)', hs_code: '0410.90.10', net_weight: 50, volume: 50, unit: 'kg', goods_value: 500000000, actual_tariff: 0 }, // KUNING (Perlu review)
-        // EKSPOR (10 Data)
+        { worksheet_source: 'DOKEL', application_number: '20261109-DOKEL-004', application_date: '2026-11-10', origin_country: 'INDONESIA', origin_region: 'Berau', destination_country: 'INDONESIA', destination_region: 'Surabaya', input_classification: 'Media pembawa lain', commodity_name: 'Sarang Walet Kotor (Unclassified)', hs_code: '0410.90.10', net_weight: 50, volume: 50, unit: 'kg', goods_value: 500000000, actual_tariff: 0 },
         { worksheet_source: 'EKSPOR', application_number: '20261110-EKS-001', application_date: '2026-11-11', origin_country: 'INDONESIA', origin_region: 'Balikpapan', destination_country: 'CHINA', destination_region: 'Qingdao', input_classification: 'Produk tumbuhan', commodity_name: 'Palm Kernel Expeller (Bungkil Sawit)', hs_code: '2306.60.10', net_weight: 5000000, volume: 5000, unit: 'ton', goods_value: 9500000000, actual_tariff: 2500000 },
-        { worksheet_source: 'EKSPOR', application_number: '20261111-EKS-002', application_date: '2026-11-12', origin_country: 'INDONESIA', origin_region: 'Samarinda', destination_country: 'JAPAN', destination_region: 'Tokyo', input_classification: 'Produk tumbuhan', commodity_name: 'Hasil Olahan Kayu Moulding', hs_code: '4409.29.00', net_weight: 42000, volume: 65, unit: 'm3', goods_value: 650000000, actual_tariff: 130000 },
-        { worksheet_source: 'EKSPOR', application_number: '20261112-EKS-003', application_date: '2026-11-14', origin_country: 'INDONESIA', origin_region: 'Kutai Timur', destination_country: 'INDIA', destination_region: 'Mumbai', input_classification: 'Produk tumbuhan', commodity_name: 'Crude Palm Oil (CPO)', hs_code: '1511.10.00', net_weight: 1000000, volume: 1000000, unit: 'kg', goods_value: 14000000000, actual_tariff: 2000000 },
-        { worksheet_source: 'EKSPOR', application_number: '20261113-EKS-004', application_date: '2026-11-15', origin_country: 'INDONESIA', origin_region: 'Balikpapan', destination_country: 'INDONESIA', destination_region: 'Makassar', input_classification: 'Produk tumbuhan', commodity_name: 'Biji Kakao Fermentasi', hs_code: '1801.00.00', net_weight: 20000, volume: 20, unit: 'ton', goods_value: 1200000000, actual_tariff: 10000 }, // MERAH (Ekspor tapi tujuan domestik)
-        // IMPOR (4 Data)
+        { worksheet_source: 'EKSPOR', application_number: '20261113-EKS-004', application_date: '2026-11-15', origin_country: 'INDONESIA', origin_region: 'Balikpapan', destination_country: 'INDONESIA', destination_region: 'Makassar', input_classification: 'Produk tumbuhan', commodity_name: 'Biji Kakao Fermentasi', hs_code: '1801.00.00', net_weight: 20000, volume: 20, unit: 'ton', goods_value: 1200000000, actual_tariff: 10000 },
         { worksheet_source: 'IMPOR', application_number: '20261114-IMP-001', application_date: '2026-11-18', origin_country: 'AUSTRALIA', origin_region: 'Perth', destination_country: 'INDONESIA', destination_region: 'Balikpapan', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Biji Gandum (Wheat Grain)', hs_code: '1001.99.90', net_weight: 2500000, volume: 2500, unit: 'ton', goods_value: 11000000000, actual_tariff: 2500000 },
-        { worksheet_source: 'IMPOR', application_number: '20261115-IMP-002', application_date: '2026-11-20', origin_country: 'COSTA RICA', origin_region: 'San Jose', destination_country: 'INDONESIA', destination_region: 'Samarinda', input_classification: 'Benih', commodity_name: 'Kecambah Benih Kelapa Sawit', hs_code: '1207.10.10', net_weight: 500, volume: 10000, unit: 'biji', goods_value: 150000000, actual_tariff: 250000 },
-        { worksheet_source: 'IMPOR', application_number: '20261116-IMP-003', application_date: '2026-11-22', origin_country: 'THAILAND', origin_region: 'Bangkok', destination_country: 'INDONESIA', destination_region: 'Balikpapan', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Buah Durian Segar', hs_code: '0810.60.00', net_weight: 1200, volume: 1200, unit: 'kg', goods_value: 96000000, actual_tariff: 12000 },
-        { worksheet_source: 'IMPOR', application_number: '20261117-IMP-004', application_date: '2026-11-25', origin_country: 'CHINA', origin_region: 'Shandong', destination_country: 'INDONESIA', destination_region: 'Balikpapan', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Bawang Putih Umbi', hs_code: '0703.20.90', net_weight: 28000, volume: 28000, unit: 'kg', goods_value: 560000000, actual_tariff: 250000 } // MERAH (Tarif aktual Rp250.000 melebihi Rp5 x 28.000 = Rp140.000)
+        { worksheet_source: 'IMPOR', application_number: '20261117-IMP-004', application_date: '2026-11-25', origin_country: 'CHINA', origin_region: 'Shandong', destination_country: 'INDONESIA', destination_region: 'Balikpapan', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Bawang Putih Umbi', hs_code: '0703.20.90', net_weight: 28000, volume: 28000, unit: 'kg', goods_value: 560000000, actual_tariff: 250000 }
       ];
 
       stagedRecords = samples;
@@ -746,7 +793,7 @@
     }
 
     // =========================================================================
-    // RENDER UI (DASHBOARD, MONITORING, MASTER, DETAIL MODAL)
+    // RENDER UI
     // =========================================================================
     function refreshAllViews() {
       renderDashboard();
@@ -761,14 +808,13 @@
       const kuning = allRecords.filter(r => r.validation.overall_status === 'KUNING').length;
       const totalPnbp = allRecords.reduce((acc, r) => acc + (r.validation.expected_pnbp || 0), 0);
 
-      document.getElementById('kpiTotal').textContent = total;
-      document.getElementById('kpiHijau').textContent = hijau;
-      document.getElementById('kpiMerah').textContent = merah;
-      document.getElementById('kpiKuning').textContent = kuning;
+      document.getElementById('kpiTotal').textContent = total.toLocaleString('id-ID');
+      document.getElementById('kpiHijau').textContent = hijau.toLocaleString('id-ID');
+      document.getElementById('kpiMerah').textContent = merah.toLocaleString('id-ID');
+      document.getElementById('kpiKuning').textContent = kuning.toLocaleString('id-ID');
       document.getElementById('kpiRate').textContent = `${total > 0 ? Math.round((hijau / total) * 100) : 0}% Tingkat Kepatuhan`;
       document.getElementById('kpiPnbp').textContent = 'Rp ' + totalPnbp.toLocaleString('id-ID');
 
-      // Chart 1: Per Worksheet
       const sheets = ['DOKEL', 'DOMAS', 'EKSPOR', 'IMPOR'];
       const dHijau = sheets.map(s => allRecords.filter(r => r.worksheet_source === s && r.validation.overall_status === 'HIJAU').length);
       const dMerah = sheets.map(s => allRecords.filter(r => r.worksheet_source === s && r.validation.overall_status === 'MERAH').length);
@@ -788,7 +834,6 @@
         options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
       });
 
-      // Chart 2: Distribusi Pergerakan
       const movs = ['Antararea', 'Ekspor', 'Impor'];
       const dMov = movs.map(m => allRecords.filter(r => r.validation.movement_expected === m).length);
 
@@ -817,11 +862,12 @@
 
       const tbody = document.getElementById('monitoringTableBody');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">Belum ada data pemeriksaan. Silakan unggah file Excel atau klik "Muat 34 Data Uji".</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">Belum ada data pemeriksaan. Silakan unggah file Excel atau klik "Muat Data Uji".</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtered.map(r => `
+      // Batasi render DOM maksimal 200 baris pertama agar browser tetap responsif jika data ribuan
+      tbody.innerHTML = filtered.slice(0, 200).map(r => `
         <tr class="hover:bg-slate-50 transition">
           <td class="p-3">
             <div class="font-mono font-bold text-navy">${r.application_number}</div>
@@ -870,9 +916,6 @@
       `).join('');
     }
 
-    // =========================================================================
-    // MODAL DETAIL PEMERIKSAAN (A, B, C, D) & TINDAK LANJUT PETUGAS
-    // =========================================================================
     function openDetailModal(recordId) {
       const rec = allRecords.find(r => r.record_id === recordId);
       if (!rec) return;
@@ -880,7 +923,6 @@
       document.getElementById('modalRecId').textContent = `${rec.record_id} • No. Aju: ${rec.application_number}`;
       document.getElementById('detailModalContent').innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- BAGIAN A: DATA SUMBER -->
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
             <h4 class="font-bold text-navy uppercase text-[11px] tracking-wider border-b pb-1">A. Data Sumber (Excel Operasional)</h4>
             <p><strong>Worksheet:</strong> ${rec.worksheet_source}</p>
@@ -891,7 +933,6 @@
             <p><strong>Tarif Aktual Input:</strong> Rp ${(rec.actual_tariff || 0).toLocaleString('id-ID')}</p>
           </div>
 
-          <!-- BAGIAN B & C: HASIL ANALISIS & REFERENSI PMK -->
           <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-200 space-y-1.5">
             <h4 class="font-bold text-navy uppercase text-[11px] tracking-wider border-b border-blue-200 pb-1">B & C. Analisis Sistem & Referensi PMK 27/2024</h4>
             <p><strong>Lingkup Seharusnya:</strong> ${rec.validation.movement_expected}</p>
@@ -902,7 +943,6 @@
           </div>
         </div>
 
-        <!-- BAGIAN D: TEMUAN & REKOMENDASI KOREKSI -->
         <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2">
           <h4 class="font-bold text-navy uppercase text-[11px] tracking-wider">D. Temuan & Rekomendasi Koreksi</h4>
           <ul class="list-disc pl-4 space-y-1 text-slate-700">
@@ -910,7 +950,6 @@
           </ul>
         </div>
 
-        <!-- FORM TINDAK LANJUT PETUGAS (MODUL 4.7) -->
         <div class="p-4 rounded-xl border border-slate-200 space-y-3">
           <h4 class="font-bold text-navy uppercase text-[11px] tracking-wider">Keputusan & Review Petugas (${currentUser ? currentUser.role : 'Verifikator'})</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -954,16 +993,13 @@
       if (idx > -1) {
         allRecords[idx].validation.overall_status = newStatus;
         if (note) allRecords[idx].validation.findings.push(`[Review ${currentUser.nama}]: ${note}`);
-        localStorage.setItem('kc_records', JSON.stringify(allRecords));
-        addAuditLog('OFFICER_REVIEW', recordId, `Ubah status menjadi ${newStatus}. Catatan: ${note || '-'}`);
+        await dbSet('kc_records', allRecords);
+        await addAuditLog('OFFICER_REVIEW', recordId, `Ubah status menjadi ${newStatus}. Catatan: ${note || '-'}`);
       }
       closeDetailModal();
       refreshAllViews();
     }
 
-    // =========================================================================
-    // EKSPOR LAPORAN (EXCEL & PDF) + AUDIT TRAIL
-    // =========================================================================
     function exportReportExcel() {
       if (allRecords.length === 0) return alert('Belum ada data untuk diekspor.');
       const rows = allRecords.map((r, i) => ({
@@ -1020,7 +1056,7 @@
       addAuditLog('EXPORT_PDF', 'REPORT', 'Ekspor Berita Acara Validasi PDF');
     }
 
-    function addAuditLog(action, target, detail) {
+    async function addAuditLog(action, target, detail) {
       auditLogs.unshift({
         time: new Date().toLocaleString('id-ID'),
         user: currentUser ? currentUser.email : 'system',
@@ -1028,7 +1064,8 @@
         target,
         detail
       });
-      localStorage.setItem('kc_logs', JSON.stringify(auditLogs.slice(0, 100)));
+      auditLogs = auditLogs.slice(0, 100);
+      await dbSet('kc_logs', auditLogs);
       renderAuditLogs();
     }
 
@@ -1047,18 +1084,18 @@
     }
 
     async function callApi(action, payload = {}) {
-      const res = await fetch(APP_CONFIG.API_URL, {
+      const cfg = window.APP_CONFIG || {};
+      const res = await fetch(cfg.API_URL, {
         method: 'POST',
         body: JSON.stringify({ action, ...payload })
       });
       return await res.json();
     }
 
-    // Auto-restore session jika sudah pernah login
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const savedUser = localStorage.getItem('kc_user');
       if (savedUser) {
-        setAuthenticatedUser(JSON.parse(savedUser), 'Session Restored');
+        await setAuthenticatedUser(JSON.parse(savedUser), 'IndexedDB Ready');
       }
     });
   </script>
