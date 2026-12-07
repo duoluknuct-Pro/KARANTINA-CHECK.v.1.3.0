@@ -1,14 +1,15 @@
-const CACHE_NAME = 'karantina-check-pwa-v1.4.0';
+const CACHE_NAME = 'karantina-check-pwa-v1.5.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './config.js',
-  './manifest.json'
+  './manifest.json',
+  './Logo_Barantin.svg.webp'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS_TO_CACHE))
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS_TO_CACHE).catch(() => {}))
   );
   self.skipWaiting();
 });
