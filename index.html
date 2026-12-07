@@ -30,7 +30,7 @@
     .badge-ABU-ABU { background-color: #E2E8F0; color: #334155; border: 1px solid #CBD5E1; }
   </style>
 </head>
-<body class="text-slate-800 antialiased">
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
 
   <!-- LOGIN OVERLAY -->
   <div id="loginModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -53,11 +53,14 @@
           Masuk ke Sistem
         </button>
       </form>
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 text-center text-xs text-slate-500">
+        Created with ❤️ by Twins
+      </div>
     </div>
   </div>
 
   <!-- MAIN SHELL -->
-  <div id="appShell" class="hidden min-h-screen flex flex-col md:flex-row">
+  <div id="appShell" class="hidden flex-1 flex flex-col md:flex-row">
     <aside class="bg-navy text-white w-full md:w-64 flex-shrink-0 flex flex-col justify-between">
       <div>
         <div class="p-5 border-b border-slate-700/70">
@@ -88,215 +91,220 @@
       <div class="p-4 border-t border-slate-700/70 text-xs">
         <p id="userNameDisplay" class="font-semibold text-white truncate">Petugas</p>
         <p id="userRoleDisplay" class="text-slate-400 text-[11px] mb-2">Verifikator</p>
-        <button onclick="logout()" class="text-red-400 hover:text-red-300 font-medium">Keluar</button>
+        <button type="button" onclick="logout()" class="text-red-400 hover:text-red-300 font-medium">Keluar</button>
       </div>
     </aside>
 
-    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
-      <!-- HEADER & FILTER TAHUN/BULAN -->
-      <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
-        <div>
-          <h2 id="pageTitle" class="text-2xl font-bold text-navy">Dashboard Kepatuhan</h2>
-          <p class="text-xs text-slate-500">Acuan Regulasi: PMK RI No. 27 Tahun 2024 (Bagian II.C) & Sinkronisasi Laporan ePNBP via Nomor Dokumen</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs shadow-sm">
-            <span class="font-semibold text-slate-600">Periode:</span>
-            <select id="globalFilterYear" onchange="refreshAllViews()" class="font-semibold text-navy bg-transparent focus:outline-none">
-              <option value="">Semua Tahun</option>
-              <option value="2026" selected>2026</option>
-              <option value="2025">2025</option>
-            </select>
-            <select id="globalFilterMonth" onchange="refreshAllViews()" class="font-semibold text-navy bg-transparent focus:outline-none">
-              <option value="">Semua Bulan</option>
-              <option value="01">Januari (01)</option>
-              <option value="02">Februari (02)</option>
-              <option value="03">Maret (03)</option>
-              <option value="04">April (04)</option>
-              <option value="05">Mei (05)</option>
-              <option value="06">Juni (06)</option>
-              <option value="07">Juli (07)</option>
-              <option value="08">Agustus (08)</option>
-              <option value="09">September (09)</option>
-              <option value="10">Oktober (10)</option>
-              <option value="11" selected>November (11)</option>
-              <option value="12">Desember (12)</option>
-            </select>
-          </div>
-          <button onclick="loadSampleWithEpnbp()" class="text-xs bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-3 py-2 rounded-lg font-medium shadow-sm">
-            ⚡ Muat Data Uji + ePNBP
-          </button>
-          <button onclick="switchTab('upload')" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg font-medium shadow-sm">
-            + Upload Excel
-          </button>
-        </div>
-      </header>
-
-      <!-- TAB 1: DASHBOARD -->
-      <section id="tab-dashboard" class="tab-content space-y-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500">Total Data</p>
-            <p id="kpiTotal" class="text-2xl font-bold text-navy mt-1">0</p>
-          </div>
-          <div class="bg-white p-4 rounded-xl border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500">SESUAI (Hijau)</p>
-            <p id="kpiHijau" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
-          </div>
-          <div class="bg-white p-4 rounded-xl border-l-4 border-l-red-600 border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500">TIDAK SESUAI (Merah)</p>
-            <p id="kpiMerah" class="text-2xl font-bold text-red-600 mt-1">0</p>
-          </div>
-          <div class="bg-white p-4 rounded-xl border-l-4 border-l-amber-500 border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500">PERLU REVIEW (Kuning)</p>
-            <p id="kpiKuning" class="text-2xl font-bold text-amber-600 mt-1">0</p>
-          </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500">Estimasi PMK 27/24</p>
-            <p id="kpiPnbpEst" class="text-lg font-bold text-blue-700 mt-1">Rp 0</p>
-          </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500">PNBP Laporan ePNBP</p>
-            <p id="kpiPnbpActual" class="text-lg font-bold text-emerald-700 mt-1">Rp 0</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <h3 class="text-sm font-bold text-navy mb-3">Hasil Pemeriksaan per Worksheet</h3>
-            <canvas id="chartWorksheet" height="190"></canvas>
-          </div>
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <h3 class="text-sm font-bold text-navy mb-3">Perbandingan Estimasi PMK vs Nilai Laporan ePNBP</h3>
-            <canvas id="chartPnbpCompare" height="190"></canvas>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: UPLOAD EXCEL OPERASIONAL & LAPORAN ePNBP -->
-      <section id="tab-upload" class="tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Upload 1: Data Operasional Utama -->
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex-1 flex flex-col justify-between overflow-y-auto">
+      <main class="p-4 md:p-8">
+        <!-- HEADER & FILTER TAHUN/BULAN -->
+        <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
           <div>
-            <h3 class="text-base font-bold text-navy">1. Unggah File Operasional Utama (.xlsx)</h3>
-            <p class="text-xs text-slate-500">Sheet DOKEL, DOMAS, EKSPOR, IMPOR (Header baris 8). Disimpan di Google Drive folder <code>Tahun/Bulan</code>.</p>
+            <h2 id="pageTitle" class="text-2xl font-bold text-navy">Dashboard Kepatuhan</h2>
+            <p class="text-xs text-slate-500">Acuan Regulasi: PMK RI No. 27 Tahun 2024 (Bagian II.C) & Sinkronisasi Laporan ePNBP via Nomor Dokumen</p>
           </div>
-          <input type="file" id="excelOperasionalInput" accept=".xlsx,.xls" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
-          <div id="opPreviewInfo" class="hidden p-3 bg-slate-50 rounded-lg border text-xs space-y-2">
-            <p id="opPreviewText" class="font-medium text-navy"></p>
-            <button onclick="runOperationalValidation()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-semibold">
-              ▶ Proses & Validasi Data Operasional
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs shadow-sm">
+              <span class="font-semibold text-slate-600">Periode:</span>
+              <select id="globalFilterYear" onchange="refreshAllViews()" class="font-semibold text-navy bg-transparent focus:outline-none">
+                <option value="">Semua Tahun</option>
+                <option value="2026" selected>2026</option>
+                <option value="2025">2025</option>
+              </select>
+              <select id="globalFilterMonth" onchange="refreshAllViews()" class="font-semibold text-navy bg-transparent focus:outline-none">
+                <option value="">Semua Bulan</option>
+                <option value="01">Januari (01)</option>
+                <option value="02">Februari (02)</option>
+                <option value="03">Maret (03)</option>
+                <option value="04">April (04)</option>
+                <option value="05">Mei (05)</option>
+                <option value="06">Juni (06)</option>
+                <option value="07">Juli (07)</option>
+                <option value="08">Agustus (08)</option>
+                <option value="09">September (09)</option>
+                <option value="10">Oktober (10)</option>
+                <option value="11" selected>November (11)</option>
+                <option value="12">Desember (12)</option>
+              </select>
+            </div>
+            <button onclick="loadSampleWithEpnbp()" class="text-xs bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-3 py-2 rounded-lg font-medium shadow-sm">
+              ⚡ Muat Data Uji + ePNBP
+            </button>
+            <button onclick="switchTab('upload')" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg font-medium shadow-sm">
+              + Upload Excel
             </button>
           </div>
-        </div>
+        </header>
 
-        <!-- Upload 2: Laporan PNBP (ePNBP) untuk Sinkronisasi Nomor Dokumen -->
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-          <div>
-            <h3 class="text-base font-bold text-navy">2. Unggah Laporan PNBP / ePNBP (.xlsx)</h3>
-            <p class="text-xs text-slate-500">Membaca <code>NOMOR DOKUMEN</code> & <code>TOTAL PNBP</code> (header baris ke-6) sebagai acuan nilai PNBP aktual & sinkronisasi.</p>
+        <!-- TAB 1: DASHBOARD -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <p class="text-xs text-slate-500">Total Data</p>
+              <p id="kpiTotal" class="text-2xl font-bold text-navy mt-1">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+              <p class="text-xs text-slate-500">SESUAI (Hijau)</p>
+              <p id="kpiHijau" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border-l-4 border-l-red-600 border border-slate-200 shadow-sm">
+              <p class="text-xs text-slate-500">TIDAK SESUAI (Merah)</p>
+              <p id="kpiMerah" class="text-2xl font-bold text-red-600 mt-1">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border-l-4 border-l-amber-500 border border-slate-200 shadow-sm">
+              <p class="text-xs text-slate-500">PERLU REVIEW (Kuning)</p>
+              <p id="kpiKuning" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <p class="text-xs text-slate-500">Estimasi PMK 27/24</p>
+              <p id="kpiPnbpEst" class="text-lg font-bold text-blue-700 mt-1">Rp 0</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <p class="text-xs text-slate-500">PNBP Laporan ePNBP</p>
+              <p id="kpiPnbpActual" class="text-lg font-bold text-emerald-700 mt-1">Rp 0</p>
+            </div>
           </div>
-          <input type="file" id="excelEpnbpInput" accept=".xlsx,.xls" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
-          <div id="epnbpPreviewInfo" class="hidden p-3 bg-emerald-50 rounded-lg border border-emerald-200 text-xs space-y-2">
-            <p id="epnbpPreviewText" class="font-medium text-emerald-900"></p>
-            <button onclick="runEpnbpSync()" class="bg-navy hover:bg-slate-800 text-white px-4 py-2 rounded-lg font-semibold">
-              🔄 Sinkronkan Nilai PNBP via Nomor Dokumen
-            </button>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+              <h3 class="text-sm font-bold text-navy mb-3">Hasil Pemeriksaan per Worksheet</h3>
+              <canvas id="chartWorksheet" height="190"></canvas>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+              <h3 class="text-sm font-bold text-navy mb-3">Perbandingan Estimasi PMK vs Nilai Laporan ePNBP</h3>
+              <canvas id="chartPnbpCompare" height="190"></canvas>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- TAB 3: MONITORING & SINKRONISASI NOMOR DOKUMEN -->
-      <section id="tab-monitoring" class="tab-content hidden space-y-4">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3">
-          <input type="text" id="filterSearch" onkeyup="renderMonitoringTable()" placeholder="Cari Nomor Dokumen / No. Aju / Komoditas..." class="px-3 py-2 border border-slate-300 rounded-lg text-xs flex-1 min-w-[220px]" />
-          <select id="filterSheet" onchange="renderMonitoringTable()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs">
-            <option value="">Semua Sheet</option>
-            <option value="DOKEL">DOKEL</option>
-            <option value="DOMAS">DOMAS</option>
-            <option value="EKSPOR">EKSPOR</option>
-            <option value="IMPOR">IMPOR</option>
-          </select>
-          <select id="filterStatus" onchange="renderMonitoringTable()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs">
-            <option value="">Semua Status</option>
-            <option value="HIJAU">HIJAU</option>
-            <option value="MERAH">MERAH</option>
-            <option value="KUNING">KUNING</option>
-          </select>
-        </div>
+        <!-- TAB 2: UPLOAD EXCEL OPERASIONAL & LAPORAN ePNBP -->
+        <section id="tab-upload" class="tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-navy">1. Unggah File Operasional Utama (.xlsx)</h3>
+              <p class="text-xs text-slate-500">Sheet DOKEL, DOMAS, EKSPOR, IMPOR (Header baris 8). Disimpan di Google Drive folder <code>Tahun/Bulan</code>.</p>
+            </div>
+            <input type="file" id="excelOperasionalInput" accept=".xlsx,.xls" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+            <div id="opPreviewInfo" class="hidden p-3 bg-slate-50 rounded-lg border text-xs space-y-2">
+              <p id="opPreviewText" class="font-medium text-navy"></p>
+              <button onclick="runOperationalValidation()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-semibold">
+                ▶ Proses & Validasi Data Operasional
+              </button>
+            </div>
+          </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-navy text-white">
-              <tr>
-                <th class="p-3">Nomor Dokumen / Periode</th>
-                <th class="p-3">Sheet / Lingkup</th>
-                <th class="p-3">Komoditas</th>
-                <th class="p-3 text-right">Est. PMK 27/24</th>
-                <th class="p-3 text-right">PNBP Acuan (ePNBP)</th>
-                <th class="p-3 text-center">Status</th>
-                <th class="p-3 text-center">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="monitoringTableBody" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-      </section>
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-navy">2. Unggah Laporan PNBP / ePNBP (.xlsx)</h3>
+              <p class="text-xs text-slate-500">Membaca <code>NOMOR DOKUMEN</code> & <code>TOTAL PNBP</code> (header baris ke-6) sebagai acuan nilai PNBP aktual & sinkronisasi.</p>
+            </div>
+            <input type="file" id="excelEpnbpInput" accept=".xlsx,.xls" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+            <div id="epnbpPreviewInfo" class="hidden p-3 bg-emerald-50 rounded-lg border border-emerald-200 text-xs space-y-2">
+              <p id="epnbpPreviewText" class="font-medium text-emerald-900"></p>
+              <button onclick="runEpnbpSync()" class="bg-navy hover:bg-slate-800 text-white px-4 py-2 rounded-lg font-semibold">
+                🔄 Sinkronkan Nilai PNBP via Nomor Dokumen
+              </button>
+            </div>
+          </div>
+        </section>
 
-      <!-- TAB 4: MASTER PMK 27/2024 -->
-      <section id="tab-master" class="tab-content hidden">
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="text-base font-bold text-navy mb-3">Master Tarif PNBP PMK No. 27 Tahun 2024 (Bagian II.C)</h3>
-          <div class="overflow-x-auto">
+        <!-- TAB 3: MONITORING & SINKRONISASI NOMOR DOKUMEN -->
+        <section id="tab-monitoring" class="tab-content hidden space-y-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3">
+            <input type="text" id="filterSearch" onkeyup="renderMonitoringTable()" placeholder="Cari Nomor Dokumen / No. Aju / Komoditas..." class="px-3 py-2 border border-slate-300 rounded-lg text-xs flex-1 min-w-[220px]" />
+            <select id="filterSheet" onchange="renderMonitoringTable()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs">
+              <option value="">Semua Sheet</option>
+              <option value="DOKEL">DOKEL</option>
+              <option value="DOMAS">DOMAS</option>
+              <option value="EKSPOR">EKSPOR</option>
+              <option value="IMPOR">IMPOR</option>
+            </select>
+            <select id="filterStatus" onchange="renderMonitoringTable()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs">
+              <option value="">Semua Status</option>
+              <option value="HIJAU">HIJAU</option>
+              <option value="MERAH">MERAH</option>
+              <option value="KUNING">KUNING</option>
+            </select>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
             <table class="w-full text-xs text-left">
-              <thead class="bg-slate-100 text-slate-700">
+              <thead class="bg-navy text-white">
                 <tr>
-                  <th class="p-2.5">Kode</th>
-                  <th class="p-2.5">Kategori Media Pembawa</th>
-                  <th class="p-2.5">Lingkup</th>
-                  <th class="p-2.5">Satuan</th>
-                  <th class="p-2.5 text-right">Tarif (Rp)</th>
-                  <th class="p-2.5">Hal.</th>
+                  <th class="p-3">Nomor Dokumen / Periode</th>
+                  <th class="p-3">Sheet / Lingkup</th>
+                  <th class="p-3">Komoditas</th>
+                  <th class="p-3 text-right">Est. PMK 27/24</th>
+                  <th class="p-3 text-right">PNBP Acuan (ePNBP)</th>
+                  <th class="p-3 text-center">Status</th>
+                  <th class="p-3 text-center">Aksi</th>
                 </tr>
               </thead>
-              <tbody id="masterTableBody" class="divide-y divide-slate-200"></tbody>
+              <tbody id="monitoringTableBody" class="divide-y divide-slate-200"></tbody>
             </table>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- TAB 5: PROPERTIES SERVICE & EKSPOR LAPORAN -->
-      <section id="tab-settings" class="tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-          <h3 class="text-base font-bold text-navy">Konfigurasi PropertiesService (GAS)</h3>
-          <p class="text-xs text-slate-500">ID Spreadsheet unik dan ID Folder Root Google Drive disimpan pada <code>PropertiesService.getScriptProperties()</code> dengan sub-folder <code>Tahun/Bulan</code>.</p>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Spreadsheet ID</label>
-            <input type="text" id="propSpreadsheetId" placeholder="ID Google Spreadsheet..." class="w-full p-2.5 border border-slate-300 rounded-lg text-xs font-mono" />
+        <!-- TAB 4: MASTER PMK 27/2024 -->
+        <section id="tab-master" class="tab-content hidden">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="text-base font-bold text-navy mb-3">Master Tarif PNBP PMK No. 27 Tahun 2024 (Bagian II.C)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr>
+                    <th class="p-2.5">Kode</th>
+                    <th class="p-2.5">Kategori Media Pembawa</th>
+                    <th class="p-2.5">Lingkup</th>
+                    <th class="p-2.5">Satuan</th>
+                    <th class="p-2.5 text-right">Tarif (Rp)</th>
+                    <th class="p-2.5">Hal.</th>
+                  </tr>
+                </thead>
+                <tbody id="masterTableBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Root Google Drive Folder ID</label>
-            <input type="text" id="propRootFolderId" placeholder="ID Folder Google Drive..." class="w-full p-2.5 border border-slate-300 rounded-lg text-xs font-mono" />
-          </div>
-          <button onclick="savePropertiesConfig()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">
-            Simpan ke PropertiesService
-          </button>
-        </div>
+        </section>
 
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-          <h3 class="text-base font-bold text-navy">Ekspor Laporan Terfilter (Tahun & Bulan)</h3>
-          <p class="text-xs text-slate-500">Mengekspor data sesuai pilihan filter Tahun & Bulan aktif beserta nilai PNBP acuan laporan ePNBP.</p>
-          <div class="flex flex-wrap gap-3">
-            <button onclick="exportFilteredExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold">
-              📊 Ekspor Excel (.xlsx)
-            </button>
-            <button onclick="exportFilteredPDF()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold">
-              📄 Ekspor PDF (.pdf)
+        <!-- TAB 5: PROPERTIES SERVICE & EKSPOR LAPORAN -->
+        <section id="tab-settings" class="tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="text-base font-bold text-navy">Konfigurasi PropertiesService (GAS)</h3>
+            <p class="text-xs text-slate-500">ID Spreadsheet unik dan ID Folder Root Google Drive disimpan pada <code>PropertiesService.getScriptProperties()</code> dengan sub-folder <code>Tahun/Bulan</code>.</p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Spreadsheet ID</label>
+              <input type="text" id="propSpreadsheetId" placeholder="ID Google Spreadsheet..." class="w-full p-2.5 border border-slate-300 rounded-lg text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Root Google Drive Folder ID</label>
+              <input type="text" id="propRootFolderId" placeholder="ID Folder Google Drive..." class="w-full p-2.5 border border-slate-300 rounded-lg text-xs font-mono" />
+            </div>
+            <button onclick="savePropertiesConfig()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold">
+              Simpan ke PropertiesService
             </button>
           </div>
-        </div>
-      </section>
-    </main>
+
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="text-base font-bold text-navy">Ekspor Laporan Terfilter (Tahun & Bulan)</h3>
+            <p class="text-xs text-slate-500">Mengekspor data sesuai pilihan filter Tahun & Bulan aktif beserta nilai PNBP acuan laporan ePNBP.</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="exportFilteredExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold">
+                📊 Ekspor Excel (.xlsx)
+              </button>
+              <button onclick="exportFilteredPDF()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold">
+                📄 Ekspor PDF (.pdf)
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="px-4 md:px-8 py-3 border-t border-slate-200 bg-white text-center text-xs text-slate-500">
+        Created with ❤️ by Twins
+      </footer>
+    </div>
   </div>
 
   <!-- MODAL DETAIL -->
@@ -366,7 +374,7 @@
 
     let currentUser = null;
     let allRecords = [];
-    let epnbpByDoc = {}; // Map: NOMOR DOKUMEN -> { total_pnbp, uraian, doc_date }
+    let epnbpByDoc = {};
     let stagedOpRecords = [];
     let stagedOpBase64 = '';
     let stagedOpFileName = '';
@@ -376,13 +384,19 @@
     let chartWs = null;
     let chartPnbp = null;
 
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('loginEmail').value.trim();
-      currentUser = { email, nama: email.split('@')[0].toUpperCase(), role: 'Verifikator' };
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW Info:', err));
+      });
+    }
+
+    async function activateSession(userObj) {
+      currentUser = userObj;
+      try { localStorage.setItem('kc_user_v14', JSON.stringify(userObj)); } catch (e) {}
       document.getElementById('loginModal').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
-      document.getElementById('userNameDisplay').textContent = currentUser.nama;
+      document.getElementById('userNameDisplay').textContent = userObj.nama;
+      document.getElementById('userRoleDisplay').textContent = userObj.role || 'Verifikator';
 
       allRecords = (await dbGet('kc_records_v14')) || [];
       epnbpByDoc = (await dbGet('kc_epnbp_v14')) || {};
@@ -390,7 +404,24 @@
       renderMasterTable();
       loadPropertiesToUI();
       refreshAllViews();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const role = email.includes('super') ? 'Supervisor' : 'Verifikator';
+      await activateSession({ email, nama: email.split('@')[0].toUpperCase(), role });
     });
+
+    function logout() {
+      try {
+        localStorage.removeItem('kc_user_v14');
+        sessionStorage.clear();
+      } catch (e) {}
+      currentUser = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginModal').classList.remove('hidden');
+    }
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -419,7 +450,6 @@
       return btoa(bin);
     }
 
-    // Parse file operasional (sheet DOKEL, DOMAS, EKSPOR, IMPOR, header baris 8)
     document.getElementById('excelOperasionalInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -469,7 +499,6 @@
       reader.readAsArrayBuffer(file);
     });
 
-    // Parse file laporan ePNBP (sheet ePNBP 2026-11, header baris 6)
     document.getElementById('excelEpnbpInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -582,7 +611,7 @@
         await callApi('upload_batch', {
           file_name: stagedOpFileName,
           file_base64: stagedOpBase64,
-          user_email: currentUser.email,
+          user_email: currentUser ? currentUser.email : 'petugas@karantina.go.id',
           records: stagedOpRecords
         });
       }
@@ -593,7 +622,6 @@
     }
 
     async function runEpnbpSync() {
-      // Agregasi TOTAL PNBP per NOMOR DOKUMEN (karena satu dokumen bisa memiliki beberapa baris rincian)
       stagedEpnbpItems.forEach(item => {
         if (!epnbpByDoc[item.doc_number]) {
           epnbpByDoc[item.doc_number] = { total_pnbp: 0, uraian: item.uraian, doc_date: item.doc_date };
@@ -601,7 +629,6 @@
         epnbpByDoc[item.doc_number].total_pnbp += item.total_pnbp;
       });
 
-      // Sinkronkan ke seluruh record operasional yang memiliki NOMOR DOKUMEN sama
       let matchedCount = 0;
       allRecords = allRecords.map(rec => {
         const ref = epnbpByDoc[rec.doc_number];
@@ -622,7 +649,7 @@
         await callApi('sync_epnbp', {
           file_name: stagedEpnbpFileName,
           file_base64: stagedEpnbpBase64,
-          user_email: currentUser.email,
+          user_email: currentUser ? currentUser.email : 'petugas@karantina.go.id',
           epnbp_items: stagedEpnbpItems
         });
       }
@@ -633,7 +660,6 @@
     }
 
     function loadSampleWithEpnbp() {
-      // Simulasi acuan laporan ePNBP berdasarkan NOMOR DOKUMEN
       epnbpByDoc = {
         '2026-T3.0-6405.0-K.T.3-000473': { total_pnbp: 583305, uraian: 'Biji/bungkil domestik + Dokumen KT', doc_date: '2026-11-02' },
         '2026-T1.0-6405.0-K.T.4-000233': { total_pnbp: 12403502, uraian: 'Cairan ekspor + Dokumen KT', doc_date: '2026-11-18' },
@@ -672,7 +698,6 @@
       const kuning = scoped.filter(r => r.validation.overall_status === 'KUNING').length;
       const sumEst = scoped.reduce((s, r) => s + (r.validation.expected_pnbp || 0), 0);
 
-      // Nilai PNBP acuan laporan ePNBP (unik per Nomor Dokumen pada periode terpilih)
       const y = document.getElementById('globalFilterYear').value;
       const m = document.getElementById('globalFilterMonth').value;
       const docSet = new Set(scoped.map(r => r.doc_number));
@@ -792,11 +817,13 @@
 
     async function loadPropertiesToUI() {
       if (window.APP_CONFIG?.API_URL && !window.APP_CONFIG.API_URL.includes('MASUKKAN_ID')) {
-        const res = await callApi('get_properties');
-        if (res.success && res.data) {
-          document.getElementById('propSpreadsheetId').value = res.data.spreadsheetId || '';
-          document.getElementById('propRootFolderId').value = res.data.rootFolderId || '';
-        }
+        try {
+          const res = await callApi('get_properties');
+          if (res.success && res.data) {
+            document.getElementById('propSpreadsheetId').value = res.data.spreadsheetId || '';
+            document.getElementById('propRootFolderId').value = res.data.rootFolderId || '';
+          }
+        } catch (e) {}
       }
     }
 
@@ -854,6 +881,15 @@
       });
       return await res.json();
     }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const saved = localStorage.getItem('kc_user_v14');
+        if (saved) {
+          await activateSession(JSON.parse(saved));
+        }
+      } catch (e) {}
+    });
   </script>
 </body>
 </html>
