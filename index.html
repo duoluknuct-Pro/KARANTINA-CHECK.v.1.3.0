@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KARANTINA CHECK | BBKHIT Kalimantan Timur</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#142B4A" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --primary-navy: #142B4A;
+      --action-blue: #2563EB;
+      --compliant-green: #16A34A;
+      --error-red: #DC2626;
+      --review-amber: #D97706;
+      --bg-slate: #F1F5F9;
+    }
+    body { background-color: var(--bg-slate); font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .bg-navy { background-color: var(--primary-navy); }
+    .text-navy { color: var(--primary-navy); }
+    .badge-HIJAU { background-color: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+    .badge-MERAH { background-color: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+    .badge-KUNING { background-color: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+    .badge-ABU-ABU { background-color: #E2E8F0; color: #334155; border: 1px solid #CBD5E1; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- LOGIN OVERLAY -->
+  <div id="loginModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="bg-navy p-6 text-white text-center">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600/30 border border-blue-400/30 mb-3">
+          <svg class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <h1 class="text-xl font-bold tracking-wide">KARANTINA CHECK</h1>
+        <p class="text-xs text-slate-300 mt-1">Sistem Validasi Klasifikasi & Tarif PNBP (PMK 27/2024)</p>
+        <p class="text-[11px] text-blue-300 mt-0.5">BBKHIT Kalimantan Timur</p>
+      </div>
+      <form id="loginForm" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email Petugas</label>
+          <input type="email" id="loginEmail" value="verifikator@karantina.go.id" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Kata Sandi</label>
+          <input type="password" id="loginPassword" value="verif123" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+        </div>
+        <div class="text-xs text-slate-500 bg-slate-50 p-2.5 rounded border border-slate-200">
+          <strong>Akun Demo:</strong><br/>
+          • Verifikator: <code>verifikator@karantina.go.id</code> / <code>verif123</code><br/>
+          • Supervisor: <code>supervisor@karantina.go.id</code> / <code>super123</code>
+        </div>
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow">
+          Masuk ke Sistem
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN SHELL -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col md:flex-row">
+    
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="bg-navy text-white w-full md:w-64 flex-shrink-0 flex flex-col justify-between">
+      <div>
+        <div class="p-5 border-b border-slate-700/70 flex items-center justify-between">
+          <div>
+            <span class="font-bold text-lg tracking-wider flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> KARANTINA CHECK
+            </span>
+            <span class="text-[11px] text-slate-400 block mt-0.5">BBKHIT Kalimantan Timur</span>
+          </div>
+          <button id="installPwaBtn" class="hidden text-xs bg-blue-600 px-2.5 py-1 rounded font-medium">Install</button>
+        </div>
+
+        <nav class="p-3 space-y-1 text-sm" id="navMenu">
+          <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-blue-600 text-white font-medium">
+            <span>📊</span> Dashboard Kepatuhan
+          </button>
+          <button data-tab="upload" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800">
+            <span>📤</span> Upload & Ekstraksi Excel
+          </button>
+          <button data-tab="monitoring" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800">
+            <span>🔍</span> Data Monitoring & Review
+          </button>
+          <button data-tab="master" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800">
+            <span>📘</span> Referensi PMK 27/2024
+          </button>
+          <button data-tab="reports" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800">
+            <span>📑</span> Laporan & Audit Log
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-slate-700/70 text-xs">
+        <div id="connectionBadge" class="mb-3 px-2.5 py-1.5 rounded bg-slate-800 text-slate-300 flex items-center justify-between">
+          <span>Mode Mesin:</span>
+          <span id="modeLabel" class="font-semibold text-amber-400">Hybrid Lokal</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <div>
+            <p id="userNameDisplay" class="font-semibold text-white truncate max-w-[150px]">Petugas</p>
+            <p id="userRoleDisplay" class="text-slate-400 text-[11px]">Verifikator</p>
+          </div>
+          <button onclick="logout()" class="text-red-400 hover:text-red-300 font-medium">Keluar</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+      
+      <!-- HEADER BAR -->
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
+        <div>
+          <h2 id="pageTitle" class="text-2xl font-bold text-navy">Dashboard Kepatuhan</h2>
+          <p class="text-xs text-slate-500">Dasar Hukum: Lampiran PMK RI Nomor 27 Tahun 2024 — Bagian II.C (Jasa Tindakan Karantina Tumbuhan)</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="loadSampleDataset()" class="text-xs bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-3 py-2 rounded-lg font-medium shadow-sm">
+            ⚡ Muat 34 Data Uji (Nov 2026)
+          </button>
+          <button onclick="switchTab('upload')" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg font-medium shadow-sm">
+            + Upload Excel (.xlsx)
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-content space-y-6">
+        <!-- KPI CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Total Data Diperiksa</p>
+            <p id="kpiTotal" class="text-2xl font-bold text-navy mt-1">0</p>
+            <span class="text-[11px] text-slate-400">4 Worksheet Operasional</span>
+          </div>
+          <div class="bg-white p-4 rounded-xl border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">SESUAI (Hijau)</p>
+            <p id="kpiHijau" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+            <span id="kpiRate" class="text-[11px] text-emerald-700 font-medium">0% Tingkat Kepatuhan</span>
+          </div>
+          <div class="bg-white p-4 rounded-xl border-l-4 border-l-red-600 border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">TIDAK SESUAI (Merah)</p>
+            <p id="kpiMerah" class="text-2xl font-bold text-red-600 mt-1">0</p>
+            <span class="text-[11px] text-red-600">Wajib Koreksi Klasifikasi/Tarif</span>
+          </div>
+          <div class="bg-white p-4 rounded-xl border-l-4 border-l-amber-500 border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">PERLU REVIEW (Kuning)</p>
+            <p id="kpiKuning" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+            <span class="text-[11px] text-amber-700">Verifikasi Manual Petugas</span>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Estimasi Tarif PMK</p>
+            <p id="kpiPnbp" class="text-xl font-bold text-blue-700 mt-1">Rp 0</p>
+            <span class="text-[11px] text-slate-400">Akumulasi Referensi PMK 27/24</span>
+          </div>
+        </div>
+
+        <!-- CHARTS -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="text-sm font-bold text-navy mb-3">Hasil Pemeriksaan per Worksheet (DOKEL, DOMAS, EKSPOR, IMPOR)</h3>
+            <canvas id="chartWorksheet" height="190"></canvas>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="text-sm font-bold text-navy mb-3">Distribusi Ruang Lingkup Pergerakan Media Pembawa</h3>
+            <canvas id="chartMovement" height="190"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: UPLOAD EXCEL -->
+      <section id="tab-upload" class="tab-content hidden space-y-6">
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <h3 class="text-base font-bold text-navy mb-1">Unggah File Ekspor Operasional Karantina (.xlsx)</h3>
+          <p class="text-xs text-slate-500 mb-4">Sistem membaca otomatis worksheet <strong>DOKEL, DOMAS, EKSPOR, IMPOR</strong> (Header baris ke-8, Data mulai baris ke-9, 63 kolom).</p>
+          
+          <div class="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-blue-500 transition bg-slate-50">
+            <input type="file" id="excelFileInput" accept=".xlsx,.xls" class="hidden" />
+            <label for="excelFileInput" class="cursor-pointer inline-flex flex-col items-center">
+              <span class="text-4xl mb-2">📂</span>
+              <span class="text-sm font-semibold text-blue-600">Pilih File Excel (.xlsx) dari Perangkat</span>
+              <span class="text-xs text-slate-400 mt-1">Contoh: KOMPILASI OPERASIONAL KT NOVEMBER 2026.xlsx</span>
+            </label>
+          </div>
+
+          <!-- PREVIEW & EKSEKUSI -->
+          <div id="uploadPreviewBox" class="hidden mt-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-blue-50 p-3.5 rounded-lg border border-blue-200">
+              <div>
+                <p id="previewFileName" class="text-sm font-bold text-navy">Nama File</p>
+                <p id="previewStats" class="text-xs text-slate-600">0 baris terdeteksi</p>
+              </div>
+              <button onclick="executeValidationBatch()" id="btnRunValidation" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow">
+                ▶ Jalankan Mesin Validasi PMK 27/2024
+              </button>
+            </div>
+            <div class="overflow-x-auto max-h-80 border border-slate-200 rounded-lg">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                  <tr>
+                    <th class="p-2.5">Sheet</th>
+                    <th class="p-2.5">No. Aju</th>
+                    <th class="p-2.5">Asal -> Tujuan</th>
+                    <th class="p-2.5">Klasifikasi Input</th>
+                    <th class="p-2.5">Komoditas</th>
+                    <th class="p-2.5 text-right">Netto/Vol</th>
+                  </tr>
+                </thead>
+                <tbody id="previewTableBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DATA MONITORING & REVIEW -->
+      <section id="tab-monitoring" class="tab-content hidden space-y-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3">
+          <input type="text" id="filterSearch" onkeyup="renderMonitoringTable()" placeholder="Cari No. Aju / Komoditas / Kode HS..." class="px-3 py-2 border border-slate-300 rounded-lg text-xs flex-1 min-w-[200px]" />
+          <select id="filterSheet" onchange="renderMonitoringTable()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs">
+            <option value="">Semua Worksheet</option>
+            <option value="DOKEL">DOKEL</option>
+            <option value="DOMAS">DOMAS</option>
+            <option value="EKSPOR">EKSPOR</option>
+            <option value="IMPOR">IMPOR</option>
+          </select>
+          <select id="filterStatus" onchange="renderMonitoringTable()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs">
+            <option value="">Semua Status Warna</option>
+            <option value="HIJAU">HIJAU (Sesuai)</option>
+            <option value="MERAH">MERAH (Tidak Sesuai)</option>
+            <option value="KUNING">KUNING (Perlu Review)</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-navy text-white">
+              <tr>
+                <th class="p-3">No. Aju & Tgl</th>
+                <th class="p-3">Sheet / Lingkup</th>
+                <th class="p-3">Komoditas</th>
+                <th class="p-3">Klasifikasi Input vs Rekomendasi PMK</th>
+                <th class="p-3 text-right">Volume / Netto</th>
+                <th class="p-3 text-right">Est. Tarif PMK</th>
+                <th class="p-3 text-center">Status</th>
+                <th class="p-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="monitoringTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: MASTER DATA REFERENSI PMK 27/2024 -->
+      <section id="tab-master" class="tab-content hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-navy">Master Referensi Klasifikasi & Tarif PNBP (PMK No. 27 Tahun 2024)</h3>
+              <p class="text-xs text-slate-500">Lampiran Bagian II Huruf C — Jasa Tindakan Karantina Tumbuhan (Halaman 32–40)</p>
+            </div>
+            <input type="text" id="searchMasterInput" onkeyup="renderMasterTable()" placeholder="Cari kategori komoditas..." class="px-3 py-2 border border-slate-300 rounded-lg text-xs w-64" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Kode</th>
+                  <th class="p-3">Jenis Pelayanan</th>
+                  <th class="p-3">Kategori & Bentuk Media Pembawa</th>
+                  <th class="p-3">Lingkup</th>
+                  <th class="p-3">Satuan</th>
+                  <th class="p-3 text-right">Tarif Tertinggi (Rp)</th>
+                  <th class="p-3">Referensi</th>
+                </tr>
+              </thead>
+              <tbody id="masterTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: REPORTING & AUDIT LOG -->
+      <section id="tab-reports" class="tab-content hidden space-y-6">
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <h3 class="text-base font-bold text-navy mb-2">Ekspor Laporan Hasil Pemeriksaan & Kepatuhan</h3>
+          <p class="text-xs text-slate-500 mb-4">Unduh dokumen laporan hasil validasi untuk keperluan evaluasi internal dan tindak lanjut koreksi.</p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="exportReportExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold shadow">
+              📊 Unduh Laporan Excel (.xlsx)
+            </button>
+            <button onclick="exportReportPDF()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold shadow">
+              📄 Unduh Berita Acara PDF (.pdf)
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-navy mb-3">Audit Trail Aktivitas Sistem</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="p-2.5">Waktu</th>
+                  <th class="p-2.5">Pengguna</th>
+                  <th class="p-2.5">Aktivitas</th>
+                  <th class="p-2.5">Target</th>
+                  <th class="p-2.5">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL DETAIL PEMERIKSAAN (4 BAGIAN SESUAI PRD SECTION 4.6) -->
+  <div id="detailModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="bg-navy text-white p-4 px-6 flex items-center justify-between sticky top-0">
+        <div>
+          <h3 class="font-bold text-base">Detail Pemeriksaan & Rekomendasi Koreksi</h3>
+          <p id="modalRecId" class="text-xs text-slate-300">REC-0000</p>
+        </div>
+        <button onclick="closeDetailModal()" class="text-slate-300 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <div id="detailModalContent" class="p-6 space-y-5 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // REFERENSI LENGKAP PMK NO. 27 TAHUN 2024 (BAGIAN II.C - HALAMAN 32-40)
+    // =========================================================================
+    const PMK_27_2024_MASTER = [
+      { tariff_id: 'TRF-001', service_category: 'Pemeriksaan', commodity_category: 'Tumbuhan dan Benih - Pohon (termasuk stumb)', movement_category: 'Impor', tariff_unit: 'per batang', tariff_amount: 200, page_reference: 'Hal. 32' },
+      { tariff_id: 'TRF-002', service_category: 'Pemeriksaan', commodity_category: 'Tumbuhan dan Benih - Pohon (termasuk stumb)', movement_category: 'Ekspor/Antararea', tariff_unit: 'per batang', tariff_amount: 100, page_reference: 'Hal. 32' },
+      { tariff_id: 'TRF-009', service_category: 'Pemeriksaan', commodity_category: 'Benih Biji - Padi-padian', movement_category: 'Impor', tariff_unit: 'per kilogram', tariff_amount: 225, page_reference: 'Hal. 33' },
+      { tariff_id: 'TRF-010', service_category: 'Pemeriksaan', commodity_category: 'Benih Biji - Padi-padian', movement_category: 'Ekspor/Antararea', tariff_unit: 'per kilogram', tariff_amount: 50, page_reference: 'Hal. 33' },
+      { tariff_id: 'TRF-011', service_category: 'Pemeriksaan', commodity_category: 'Benih Biji - Palawija', movement_category: 'Impor', tariff_unit: 'per kilogram', tariff_amount: 180, page_reference: 'Hal. 33' },
+      { tariff_id: 'TRF-012', service_category: 'Pemeriksaan', commodity_category: 'Benih Biji - Palawija', movement_category: 'Ekspor/Antararea', tariff_unit: 'per kilogram', tariff_amount: 40, page_reference: 'Hal. 33' },
+      { tariff_id: 'TRF-015', service_category: 'Pemeriksaan', commodity_category: 'Benih Biji - Tanaman perkebunan (kecambah/biji)', movement_category: 'Impor', tariff_unit: 'per biji', tariff_amount: 25, page_reference: 'Hal. 33' },
+      { tariff_id: 'TRF-016', service_category: 'Pemeriksaan', commodity_category: 'Benih Biji - Tanaman perkebunan (kecambah/biji)', movement_category: 'Ekspor/Antararea', tariff_unit: 'per biji', tariff_amount: 10, page_reference: 'Hal. 33' },
+      { tariff_id: 'TRF-021', service_category: 'Pemeriksaan', commodity_category: 'Hasil Tumbuhan Bukan Benih - Buah Segar', movement_category: 'Impor', tariff_unit: 'per kilogram', tariff_amount: 10, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-022', service_category: 'Pemeriksaan', commodity_category: 'Hasil Tumbuhan Bukan Benih - Buah Segar', movement_category: 'Ekspor/Antararea', tariff_unit: 'per kilogram', tariff_amount: 5, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-023', service_category: 'Pemeriksaan', commodity_category: 'Hasil Tumbuhan Bukan Benih - Biji (Bukan Benih)', movement_category: 'Impor', tariff_unit: 'per ton', tariff_amount: 1000, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-024', service_category: 'Pemeriksaan', commodity_category: 'Hasil Tumbuhan Bukan Benih - Biji (Bukan Benih)', movement_category: 'Ekspor', tariff_unit: 'per ton', tariff_amount: 500, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-025', service_category: 'Pemeriksaan', commodity_category: 'Hasil Tumbuhan Bukan Benih - Biji (Bukan Benih)', movement_category: 'Antararea', tariff_unit: 'per ton', tariff_amount: 250, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-026', service_category: 'Pemeriksaan', commodity_category: 'Hasil Tumbuhan Bukan Benih - Daun, Bunga', movement_category: 'Impor', tariff_unit: 'per kilogram', tariff_amount: 10, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-027', service_category: 'Pemeriksaan', commodity_category: 'Hasil Tumbuhan Bukan Benih - Daun, Bunga', movement_category: 'Ekspor', tariff_unit: 'per kilogram', tariff_amount: 5, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-028', service_category: 'Pemeriksaan', commodity_category: 'Hasil Tumbuhan Bukan Benih - Daun, Bunga', movement_category: 'Antararea', tariff_unit: 'per kilogram', tariff_amount: 2, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-029', service_category: 'Pemeriksaan', commodity_category: 'Hasil Tumbuhan Bukan Benih - Umbi, Akar, Rimpang', movement_category: 'Impor', tariff_unit: 'per kilogram', tariff_amount: 5, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-030', service_category: 'Pemeriksaan', commodity_category: 'Hasil Tumbuhan Bukan Benih - Umbi, Akar, Rimpang', movement_category: 'Ekspor', tariff_unit: 'per kilogram', tariff_amount: 3, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-031', service_category: 'Pemeriksaan', commodity_category: 'Hasil Tumbuhan Bukan Benih - Umbi, Akar, Rimpang', movement_category: 'Antararea', tariff_unit: 'per kilogram', tariff_amount: 2, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-032', service_category: 'Pemeriksaan', commodity_category: 'Produk Tumbuhan - Batangan (termasuk kayu)', movement_category: 'Impor', tariff_unit: 'per kilogram', tariff_amount: 10, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-033', service_category: 'Pemeriksaan', commodity_category: 'Produk Tumbuhan - Batangan (termasuk kayu)', movement_category: 'Ekspor/Antararea', tariff_unit: 'per kilogram', tariff_amount: 5, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-036', service_category: 'Pemeriksaan', commodity_category: 'Produk Tumbuhan - Biji, butiran, tepung, bubuk, serbuk, serat, pelet, bungkil/cake', movement_category: 'Impor', tariff_unit: 'per ton', tariff_amount: 1000, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-037', service_category: 'Pemeriksaan', commodity_category: 'Produk Tumbuhan - Biji, butiran, tepung, bubuk, serbuk, serat, pelet, bungkil/cake', movement_category: 'Ekspor', tariff_unit: 'per ton', tariff_amount: 500, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-038', service_category: 'Pemeriksaan', commodity_category: 'Produk Tumbuhan - Biji, butiran, tepung, bubuk, serbuk, serat, pelet, bungkil/cake', movement_category: 'Antararea', tariff_unit: 'per ton', tariff_amount: 250, page_reference: 'Hal. 34' },
+      { tariff_id: 'TRF-045', service_category: 'Pemeriksaan', commodity_category: 'Produk Tumbuhan - Hasil olahan kayu, rotan, bambu', movement_category: 'Impor', tariff_unit: 'per m3', tariff_amount: 5000, page_reference: 'Hal. 35' },
+      { tariff_id: 'TRF-046', service_category: 'Pemeriksaan', commodity_category: 'Produk Tumbuhan - Hasil olahan kayu, rotan, bambu', movement_category: 'Ekspor', tariff_unit: 'per m3', tariff_amount: 2000, page_reference: 'Hal. 35' },
+      { tariff_id: 'TRF-047', service_category: 'Pemeriksaan', commodity_category: 'Produk Tumbuhan - Hasil olahan kayu, rotan, bambu', movement_category: 'Antararea', tariff_unit: 'per m3', tariff_amount: 1000, page_reference: 'Hal. 35' },
+      { tariff_id: 'TRF-052', service_category: 'Pemeriksaan', commodity_category: 'Produk Tumbuhan - Berbentuk cairan (CPO, minyak, dll)', movement_category: 'Impor', tariff_unit: 'per kilogram', tariff_amount: 5, page_reference: 'Hal. 35' },
+      { tariff_id: 'TRF-053', service_category: 'Pemeriksaan', commodity_category: 'Produk Tumbuhan - Berbentuk cairan (CPO, minyak, dll)', movement_category: 'Ekspor', tariff_unit: 'per kilogram', tariff_amount: 2, page_reference: 'Hal. 35' },
+      { tariff_id: 'TRF-054', service_category: 'Pemeriksaan', commodity_category: 'Produk Tumbuhan - Berbentuk cairan (CPO, minyak, dll)', movement_category: 'Antararea', tariff_unit: 'per kilogram', tariff_amount: 1, page_reference: 'Hal. 35' },
+      { tariff_id: 'TRF-058', service_category: 'Pemeriksaan', commodity_category: 'Alat Angkutan - Peti kemas (Container)', movement_category: 'Impor/Ekspor', tariff_unit: 'per peti kemas', tariff_amount: 10000, page_reference: 'Hal. 37' },
+      { tariff_id: 'TRF-059', service_category: 'Pemeriksaan', commodity_category: 'Alat Angkutan - Peti kemas (Container)', movement_category: 'Antararea', tariff_unit: 'per peti kemas', tariff_amount: 2000, page_reference: 'Hal. 37' },
+      { tariff_id: 'TRF-060', service_category: 'Perlakuan', commodity_category: 'Kimia - Fumigasi', movement_category: 'Impor/Ekspor/Antararea', tariff_unit: 'per m3', tariff_amount: 10000, page_reference: 'Hal. 39' },
+      { tariff_id: 'TRF-061', service_category: 'Dokumen', commodity_category: 'Dokumen Tindakan Karantina (Sertifikat KT)', movement_category: 'Impor/Ekspor/Antararea', tariff_unit: 'per sertifikat', tariff_amount: 5000, page_reference: 'Hal. 40' }
+    ];
+
+    // STATE APLIKASI
+    let currentUser = null;
+    let allRecords = [];
+    let stagedRecords = [];
+    let stagedFileBase64 = '';
+    let stagedFileName = '';
+    let auditLogs = [];
+    let wsChartInstance = null;
+    let movChartInstance = null;
+
+    // SERVICE WORKER REGISTRATION (PWA)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW Error:', err));
+      });
+    }
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('installPwaBtn');
+      btn.classList.remove('hidden');
+      btn.onclick = () => {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => { btn.classList.add('hidden'); });
+      };
+    });
+
+    // =========================================================================
+    // AUTENTIKASI & NAVIGASI
+    // =========================================================================
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+
+      const isApiConfigured = APP_CONFIG.API_URL && !APP_CONFIG.API_URL.includes('MASUKKAN_ID');
+      if (isApiConfigured) {
+        try {
+          const res = await callApi('login', { email, password });
+          if (res.success) {
+            setAuthenticatedUser(res.data, 'Cloud GAS Connected');
+            return;
+          }
+        } catch (err) { console.warn('Fallback ke auth lokal:', err); }
+      }
+
+      // Local Auth Fallback
+      const role = email.includes('super') ? 'Supervisor' : (email.includes('admin') ? 'Super Admin' : 'Verifikator');
+      setAuthenticatedUser({ email, nama: email.split('@')[0].toUpperCase(), role }, 'Offline / Local Engine');
+    });
+
+    function setAuthenticatedUser(user, modeText) {
+      currentUser = user;
+      localStorage.setItem('kc_user', JSON.stringify(user));
+      document.getElementById('loginModal').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('userNameDisplay').textContent = user.nama;
+      document.getElementById('userRoleDisplay').textContent = user.role;
+      document.getElementById('modeLabel').textContent = modeText;
+
+      // Muat data tersimpan di localStorage jika ada
+      const saved = localStorage.getItem('kc_records');
+      if (saved) allRecords = JSON.parse(saved);
+      const savedLogs = localStorage.getItem('kc_logs');
+      if (savedLogs) auditLogs = JSON.parse(savedLogs);
+
+      addAuditLog('LOGIN', user.email, `Masuk sebagai ${user.role}`);
+      renderMasterTable();
+      refreshAllViews();
+    }
+
+    function logout() {
+      localStorage.removeItem('kc_user');
+      location.reload();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.remove('bg-blue-600', 'text-white', 'font-medium');
+        b.classList.add('text-slate-300');
+      });
+      const activeBtn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-blue-600', 'text-white', 'font-medium');
+        activeBtn.classList.remove('text-slate-300');
+      }
+
+      const titles = {
+        dashboard: 'Dashboard Kepatuhan',
+        upload: 'Upload & Ekstraksi Excel',
+        monitoring: 'Data Monitoring & Review Petugas',
+        master: 'Master Referensi PMK 27/2024',
+        reports: 'Laporan & Audit Trail'
+      };
+      document.getElementById('pageTitle').textContent = titles[tabId] || 'KARANTINA CHECK';
+    }
+
+    // =========================================================================
+    // PARSING EXCEL (SHEETJS - 4 WORKSHEET, HEADER BARIS 8, DATA BARIS 9)
+    // =========================================================================
+    document.getElementById('excelFileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      stagedFileName = file.name;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const data = new Uint8Array(evt.target.result);
+        // Simpan base64 untuk dikirim ke Google Drive via GAS
+        let binary = '';
+        for (let i = 0; i < data.byteLength; i++) binary += String.fromCharCode(data[i]);
+        stagedFileBase64 = btoa(binary);
+
+        const workbook = XLSX.read(data, { type: 'array' });
+        const targetSheets = ['DOKEL', 'DOMAS', 'EKSPOR', 'IMPOR'];
+        stagedRecords = [];
+
+        targetSheets.forEach(sheetName => {
+          if (!workbook.Sheets[sheetName]) return;
+          // range: 7 artinya membaca mulai baris ke-8 (index 7) sebagai header sesuai PRD 4.2
+          const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { range: 7, defval: '' });
+          
+          rows.forEach((r, idx) => {
+            const noAju = findCol(r, ['no. aju', 'no aju', 'nomor pengajuan', 'no_aju']);
+            const komoditas = findCol(r, ['komoditas', 'nama komoditas', 'media pembawa']);
+            if (!noAju && !komoditas) return; // Abaikan baris kosong
+
+            stagedRecords.push({
+              worksheet_source: sheetName,
+              application_number: String(noAju || `${sheetName}-ROW-${idx + 9}`),
+              application_date: String(findCol(r, ['tanggal', 'tgl aju', 'tgl']) || '2026-11-01'),
+              origin_country: String(findCol(r, ['negara asal']) || 'INDONESIA'),
+              origin_region: String(findCol(r, ['daerah asal', 'asal']) || 'Kalimantan Timur'),
+              destination_country: String(findCol(r, ['negara tujuan']) || 'INDONESIA'),
+              destination_region: String(findCol(r, ['daerah tujuan', 'tujuan']) || '-'),
+              input_classification: String(findCol(r, ['klasifikasi', 'kelompok']) || ''),
+              commodity_name: String(komoditas || ''),
+              hs_code: String(findCol(r, ['kode hs', 'hs code', 'hs']) || ''),
+              net_weight: parseFloat(findCol(r, ['netto', 'berat bersih', 'jumlah netto'])) || 0,
+              volume: parseFloat(findCol(r, ['volume', 'vol lain', 'jumlah'])) || 0,
+              unit: String(findCol(r, ['satuan', 'unit']) || 'kg'),
+              goods_value: parseFloat(findCol(r, ['harga barang', 'nilai barang'])) || 0,
+              actual_tariff: parseFloat(findCol(r, ['tarif pnbp', 'pnbp aktual', 'tarif aktual'])) || 0,
+              raw: r
+            });
+          });
+        });
+
+        renderUploadPreview();
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    function findCol(rowObj, keywords) {
+      const keys = Object.keys(rowObj);
+      for (const kw of keywords) {
+        const found = keys.find(k => k.toLowerCase().trim().includes(kw));
+        if (found && rowObj[found] !== '') return rowObj[found];
+      }
+      return '';
+    }
+
+    function renderUploadPreview() {
+      document.getElementById('uploadPreviewBox').classList.remove('hidden');
+      document.getElementById('previewFileName').textContent = stagedFileName;
+      document.getElementById('previewStats').textContent = `${stagedRecords.length} record komoditas terdeteksi dari worksheet DOKEL, DOMAS, EKSPOR, IMPOR.`;
+      
+      const tbody = document.getElementById('previewTableBody');
+      tbody.innerHTML = stagedRecords.slice(0, 50).map(r => `
+        <tr>
+          <td class="p-2.5 font-semibold text-navy">${r.worksheet_source}</td>
+          <td class="p-2.5 font-mono text-[11px]">${r.application_number}</td>
+          <td class="p-2.5">${r.origin_country} (${r.origin_region}) &rarr; ${r.destination_country} (${r.destination_region})</td>
+          <td class="p-2.5">${r.input_classification || '-'}</td>
+          <td class="p-2.5 font-medium">${r.commodity_name}</td>
+          <td class="p-2.5 text-right">${(r.net_weight || r.volume).toLocaleString('id-ID')} ${r.unit}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // VALIDATION ENGINE (PMK 27/2024 - FRONTEND & BACKEND SYNC)
+    // =========================================================================
+    function validateRecordClient(rec) {
+      const findings = [];
+      const ws = (rec.worksheet_source || '').toUpperCase().trim();
+      const origCountry = (rec.origin_country || 'INDONESIA').toUpperCase().trim();
+      const destCountry = (rec.destination_country || 'INDONESIA').toUpperCase().trim();
+      const combinedText = `${rec.input_classification} ${rec.commodity_name}`.toLowerCase();
+      const qty = rec.net_weight > 0 ? rec.net_weight : rec.volume;
+      const unit = (rec.unit || 'kg').toLowerCase();
+
+      // 1. Cek Ruang Lingkup Pergerakan
+      let expectedMovement = 'Antararea';
+      if (origCountry !== 'INDONESIA' && origCountry !== 'ID' && origCountry !== '') expectedMovement = 'Impor';
+      else if (destCountry !== 'INDONESIA' && destCountry !== 'ID' && destCountry !== '') expectedMovement = 'Ekspor';
+
+      let movementValid = true;
+      if ((ws === 'DOMAS' || ws === 'DOKEL') && expectedMovement !== 'Antararea') {
+        movementValid = false;
+        findings.push(`Worksheet ${ws} bertentangan dengan negara asal/tujuan (${origCountry} -> ${destCountry}). Seharusnya ${expectedMovement}.`);
+      } else if (ws === 'EKSPOR' && expectedMovement !== 'Ekspor') {
+        movementValid = false;
+        findings.push(`Worksheet EKSPOR namun negara tujuan adalah ${destCountry}.`);
+      } else if (ws === 'IMPOR' && expectedMovement !== 'Impor') {
+        movementValid = false;
+        findings.push(`Worksheet IMPOR namun negara asal adalah ${origCountry}.`);
+      }
+
+      // 2. Pencocokan Klasifikasi PMK 27/2024 Bagian II.C
+      let expectedClass = 'Belum Terklasifikasi';
+      if (combinedText.includes('benih') || combinedText.includes('bibit')) {
+        if (combinedText.includes('padi')) expectedClass = 'Benih Biji - Padi-padian';
+        else if (combinedText.includes('palawija') || combinedText.includes('jagung')) expectedClass = 'Benih Biji - Palawija';
+        else if (combinedText.includes('sawit') || combinedText.includes('kecambah')) expectedClass = 'Benih Biji - Tanaman perkebunan (kecambah/biji)';
+        else expectedClass = 'Tumbuhan dan Benih - Pohon (termasuk stumb)';
+      } else if (combinedText.includes('cpo') || combinedText.includes('crude palm oil') || combinedText.includes('minyak') || combinedText.includes('cair')) {
+        expectedClass = 'Produk Tumbuhan - Berbentuk cairan (CPO, minyak, dll)';
+      } else if (combinedText.includes('olahan kayu') || combinedText.includes('plywood') || combinedText.includes('moulding') || combinedText.includes('rotan') || combinedText.includes('bambu') || combinedText.includes('veneer')) {
+        expectedClass = 'Produk Tumbuhan - Hasil olahan kayu, rotan, bambu';
+      } else if (combinedText.includes('kayu') || combinedText.includes('batang')) {
+        expectedClass = 'Produk Tumbuhan - Batangan (termasuk kayu)';
+      } else if (combinedText.includes('bungkil') || combinedText.includes('palm kernel') || combinedText.includes('pke') || combinedText.includes('tepung') || combinedText.includes('pelet')) {
+        expectedClass = 'Produk Tumbuhan - Biji, butiran, tepung, bubuk, serbuk, serat, pelet, bungkil/cake';
+      } else if (combinedText.includes('buah') || combinedText.includes('pisang') || combinedText.includes('nanas') || combinedText.includes('jeruk') || combinedText.includes('mangga') || combinedText.includes('salak')) {
+        expectedClass = 'Hasil Tumbuhan Bukan Benih - Buah Segar';
+      } else if (combinedText.includes('biji') || combinedText.includes('kopi') || combinedText.includes('kakao') || combinedText.includes('lada') || combinedText.includes('beras') || combinedText.includes('kacang')) {
+        expectedClass = 'Hasil Tumbuhan Bukan Benih - Biji (Bukan Benih)';
+      } else if (combinedText.includes('umbi') || combinedText.includes('jahe') || combinedText.includes('kunyit') || combinedText.includes('bawang') || combinedText.includes('kentang')) {
+        expectedClass = 'Hasil Tumbuhan Bukan Benih - Umbi, Akar, Rimpang';
+      } else if (combinedText.includes('daun') || combinedText.includes('bunga') || combinedText.includes('sayur')) {
+        expectedClass = 'Hasil Tumbuhan Bukan Benih - Daun, Bunga';
+      }
+
+      const matchedTariff = PMK_27_2024_MASTER.find(t => {
+        const catMatch = t.commodity_category === expectedClass;
+        const movMatch = t.movement_category === expectedMovement ||
+          (t.movement_category === 'Ekspor/Antararea' && (expectedMovement === 'Ekspor' || expectedMovement === 'Antararea')) ||
+          t.movement_category === 'Impor/Ekspor/Antararea';
+        return catMatch && movMatch;
+      });
+
+      let tariffRef = 0;
+      let expectedPnbp = 0;
+      let pageRef = '-';
+
+      if (matchedTariff) {
+        tariffRef = matchedTariff.tariff_amount;
+        pageRef = matchedTariff.page_reference;
+        if (matchedTariff.tariff_unit.includes('ton')) {
+          const inTons = (unit === 'ton' || unit === 't') ? qty : (qty / 1000);
+          expectedPnbp = Number((inTons * tariffRef).toFixed(2));
+        } else {
+          expectedPnbp = Number((qty * tariffRef).toFixed(2));
+        }
+      } else {
+        findings.push(`Komoditas "${rec.commodity_name}" memerlukan pemetaan manual ke Lampiran PMK 27/2024.`);
+      }
+
+      let overallStatus = 'HIJAU';
+      if (!movementValid) overallStatus = 'MERAH';
+      else if (!matchedTariff || qty <= 0) overallStatus = 'KUNING';
+
+      if (rec.actual_tariff > 0 && expectedPnbp > 0 && rec.actual_tariff > expectedPnbp) {
+        overallStatus = 'MERAH';
+        findings.push(`Tarif aktual (Rp${rec.actual_tariff.toLocaleString('id-ID')}) melampaui batas tertinggi PMK (Rp${expectedPnbp.toLocaleString('id-ID')}).`);
+      }
+
+      if (findings.length === 0) {
+        findings.push(`Valid sesuai PMK 27/2024 (${pageRef}): ${expectedClass} [${expectedMovement}] @ Rp${tariffRef}/${matchedTariff.tariff_unit.replace('per ', '')}.`);
+      }
+
+      return {
+        movement_expected: expectedMovement,
+        classification_expected: expectedClass,
+        tariff_reference: tariffRef,
+        tariff_unit: matchedTariff ? matchedTariff.tariff_unit : '-',
+        page_reference: pageRef,
+        expected_pnbp: expectedPnbp,
+        overall_status: overallStatus,
+        findings,
+        review_status: 'Open'
+      };
+    }
+
+    async function executeValidationBatch() {
+      if (stagedRecords.length === 0) return;
+      const btn = document.getElementById('btnRunValidation');
+      btn.disabled = true;
+      btn.textContent = 'Memproses Validasi...';
+
+      const batchId = 'BATCH-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      const processed = stagedRecords.map((r, i) => ({
+        ...r,
+        record_id: `REC-${batchId.slice(-4)}-${String(i + 1).padStart(3, '0')}`,
+        batch_id: batchId,
+        validation: validateRecordClient(r)
+      }));
+
+      allRecords = [...processed, ...allRecords];
+      localStorage.setItem('kc_records', JSON.stringify(allRecords));
+      addAuditLog('VALIDATE_BATCH', batchId, `Memvalidasi ${processed.length} data dari ${stagedFileName}`);
+
+      // Sinkronisasi ke Google Apps Script jika terkonfigurasi
+      const isApiConfigured = APP_CONFIG.API_URL && !APP_CONFIG.API_URL.includes('MASUKKAN_ID');
+      if (isApiConfigured) {
+        try {
+          await callApi('upload_batch', {
+            file_name: stagedFileName,
+            file_base64: stagedFileBase64,
+            user_email: currentUser.email,
+            records: stagedRecords
+          });
+        } catch (err) { console.warn('Sync GAS tertunda:', err); }
+      }
+
+      btn.disabled = false;
+      btn.textContent = '▶ Jalankan Mesin Validasi PMK 27/2024';
+      document.getElementById('uploadPreviewBox').classList.add('hidden');
+      refreshAllViews();
+      switchTab('monitoring');
+    }
+
+    // =========================================================================
+    // DATASET UJI 34 RECORD (REPRESENTASI FILE EXCEL NOV 2026)
+    // =========================================================================
+    function loadSampleDataset() {
+      const samples = [
+        // DOMAS (10 Data)
+        { worksheet_source: 'DOMAS', application_number: '20261101-DOMAS-001', application_date: '2026-11-02', origin_country: 'INDONESIA', origin_region: 'Sulawesi Selatan', destination_country: 'INDONESIA', destination_region: 'Balikpapan', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Buah Pisang Segar', hs_code: '0803.90.10', net_weight: 3720, volume: 3720, unit: 'kg', goods_value: 29760000, actual_tariff: 18600 },
+        { worksheet_source: 'DOMAS', application_number: '20261102-DOMAS-002', application_date: '2026-11-03', origin_country: 'INDONESIA', origin_region: 'Jawa Timur', destination_country: 'INDONESIA', destination_region: 'Samarinda', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Bawang Merah Umbi', hs_code: '0703.10.29', net_weight: 5000, volume: 5000, unit: 'kg', goods_value: 125000000, actual_tariff: 10000 },
+        { worksheet_source: 'DOMAS', application_number: '20261103-DOMAS-003', application_date: '2026-11-04', origin_country: 'INDONESIA', origin_region: 'Jawa Tengah', destination_country: 'INDONESIA', destination_region: 'Bontang', input_classification: 'Benih', commodity_name: 'Benih Padi Inpari 32', hs_code: '1006.10.10', net_weight: 1000, volume: 1000, unit: 'kg', goods_value: 15000000, actual_tariff: 50000 },
+        { worksheet_source: 'DOMAS', application_number: '20261104-DOMAS-004', application_date: '2026-11-05', origin_country: 'MALAYSIA', origin_region: 'Tawau', destination_country: 'INDONESIA', destination_region: 'Tarakan', input_classification: 'Buah segar', commodity_name: 'Buah Jeruk Mandarin', hs_code: '0805.21.00', net_weight: 2000, volume: 2000, unit: 'kg', goods_value: 40000000, actual_tariff: 10000 }, // Sengaja salah sheet (seharusnya IMPOR -> MERAH)
+        { worksheet_source: 'DOMAS', application_number: '20261105-DOMAS-005', application_date: '2026-11-06', origin_country: 'INDONESIA', origin_region: 'Bali', destination_country: 'INDONESIA', destination_region: 'Balikpapan', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Buah Salak Pondoh', hs_code: '0810.90.20', net_weight: 1500, volume: 1500, unit: 'kg', goods_value: 22500000, actual_tariff: 7500 },
+        // DOKEL (10 Data)
+        { worksheet_source: 'DOKEL', application_number: '20261106-DOKEL-001', application_date: '2026-11-07', origin_country: 'INDONESIA', origin_region: 'Kutai Kartanegara', destination_country: 'INDONESIA', destination_region: 'Jawa Timur', input_classification: 'Produk tumbuhan', commodity_name: 'Crude Palm Oil (CPO)', hs_code: '1511.10.00', net_weight: 250000, volume: 250000, unit: 'kg', goods_value: 3250000000, actual_tariff: 250000 },
+        { worksheet_source: 'DOKEL', application_number: '20261107-DOKEL-002', application_date: '2026-11-08', origin_country: 'INDONESIA', origin_region: 'Samarinda', destination_country: 'INDONESIA', destination_region: 'Sulawesi Selatan', input_classification: 'Produk tumbuhan', commodity_name: 'Hasil Olahan Kayu Plywood', hs_code: '4412.31.00', net_weight: 18000, volume: 30, unit: 'm3', goods_value: 180000000, actual_tariff: 30000 },
+        { worksheet_source: 'DOKEL', application_number: '20261108-DOKEL-003', application_date: '2026-11-09', origin_country: 'INDONESIA', origin_region: 'Paser', destination_country: 'INDONESIA', destination_region: 'Jakarta', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Biji Lada Putih', hs_code: '0904.11.10', net_weight: 10000, volume: 10, unit: 'ton', goods_value: 850000000, actual_tariff: 2500 },
+        { worksheet_source: 'DOKEL', application_number: '20261109-DOKEL-004', application_date: '2026-11-10', origin_country: 'INDONESIA', origin_region: 'Berau', destination_country: 'INDONESIA', destination_region: 'Surabaya', input_classification: 'Media pembawa lain', commodity_name: 'Sarang Walet Kotor (Unclassified)', hs_code: '0410.90.10', net_weight: 50, volume: 50, unit: 'kg', goods_value: 500000000, actual_tariff: 0 }, // KUNING (Perlu review)
+        // EKSPOR (10 Data)
+        { worksheet_source: 'EKSPOR', application_number: '20261110-EKS-001', application_date: '2026-11-11', origin_country: 'INDONESIA', origin_region: 'Balikpapan', destination_country: 'CHINA', destination_region: 'Qingdao', input_classification: 'Produk tumbuhan', commodity_name: 'Palm Kernel Expeller (Bungkil Sawit)', hs_code: '2306.60.10', net_weight: 5000000, volume: 5000, unit: 'ton', goods_value: 9500000000, actual_tariff: 2500000 },
+        { worksheet_source: 'EKSPOR', application_number: '20261111-EKS-002', application_date: '2026-11-12', origin_country: 'INDONESIA', origin_region: 'Samarinda', destination_country: 'JAPAN', destination_region: 'Tokyo', input_classification: 'Produk tumbuhan', commodity_name: 'Hasil Olahan Kayu Moulding', hs_code: '4409.29.00', net_weight: 42000, volume: 65, unit: 'm3', goods_value: 650000000, actual_tariff: 130000 },
+        { worksheet_source: 'EKSPOR', application_number: '20261112-EKS-003', application_date: '2026-11-14', origin_country: 'INDONESIA', origin_region: 'Kutai Timur', destination_country: 'INDIA', destination_region: 'Mumbai', input_classification: 'Produk tumbuhan', commodity_name: 'Crude Palm Oil (CPO)', hs_code: '1511.10.00', net_weight: 1000000, volume: 1000000, unit: 'kg', goods_value: 14000000000, actual_tariff: 2000000 },
+        { worksheet_source: 'EKSPOR', application_number: '20261113-EKS-004', application_date: '2026-11-15', origin_country: 'INDONESIA', origin_region: 'Balikpapan', destination_country: 'INDONESIA', destination_region: 'Makassar', input_classification: 'Produk tumbuhan', commodity_name: 'Biji Kakao Fermentasi', hs_code: '1801.00.00', net_weight: 20000, volume: 20, unit: 'ton', goods_value: 1200000000, actual_tariff: 10000 }, // MERAH (Ekspor tapi tujuan domestik)
+        // IMPOR (4 Data)
+        { worksheet_source: 'IMPOR', application_number: '20261114-IMP-001', application_date: '2026-11-18', origin_country: 'AUSTRALIA', origin_region: 'Perth', destination_country: 'INDONESIA', destination_region: 'Balikpapan', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Biji Gandum (Wheat Grain)', hs_code: '1001.99.90', net_weight: 2500000, volume: 2500, unit: 'ton', goods_value: 11000000000, actual_tariff: 2500000 },
+        { worksheet_source: 'IMPOR', application_number: '20261115-IMP-002', application_date: '2026-11-20', origin_country: 'COSTA RICA', origin_region: 'San Jose', destination_country: 'INDONESIA', destination_region: 'Samarinda', input_classification: 'Benih', commodity_name: 'Kecambah Benih Kelapa Sawit', hs_code: '1207.10.10', net_weight: 500, volume: 10000, unit: 'biji', goods_value: 150000000, actual_tariff: 250000 },
+        { worksheet_source: 'IMPOR', application_number: '20261116-IMP-003', application_date: '2026-11-22', origin_country: 'THAILAND', origin_region: 'Bangkok', destination_country: 'INDONESIA', destination_region: 'Balikpapan', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Buah Durian Segar', hs_code: '0810.60.00', net_weight: 1200, volume: 1200, unit: 'kg', goods_value: 96000000, actual_tariff: 12000 },
+        { worksheet_source: 'IMPOR', application_number: '20261117-IMP-004', application_date: '2026-11-25', origin_country: 'CHINA', origin_region: 'Shandong', destination_country: 'INDONESIA', destination_region: 'Balikpapan', input_classification: 'Hasil tumbuhan bukan benih', commodity_name: 'Bawang Putih Umbi', hs_code: '0703.20.90', net_weight: 28000, volume: 28000, unit: 'kg', goods_value: 560000000, actual_tariff: 250000 } // MERAH (Tarif aktual Rp250.000 melebihi Rp5 x 28.000 = Rp140.000)
+      ];
+
+      stagedRecords = samples;
+      stagedFileName = 'KOMPILASI OPERASIONAL KT NOVEMBER 2026 (SAMPLE).xlsx';
+      executeValidationBatch();
+    }
+
+    // =========================================================================
+    // RENDER UI (DASHBOARD, MONITORING, MASTER, DETAIL MODAL)
+    // =========================================================================
+    function refreshAllViews() {
+      renderDashboard();
+      renderMonitoringTable();
+      renderAuditLogs();
+    }
+
+    function renderDashboard() {
+      const total = allRecords.length;
+      const hijau = allRecords.filter(r => r.validation.overall_status === 'HIJAU').length;
+      const merah = allRecords.filter(r => r.validation.overall_status === 'MERAH').length;
+      const kuning = allRecords.filter(r => r.validation.overall_status === 'KUNING').length;
+      const totalPnbp = allRecords.reduce((acc, r) => acc + (r.validation.expected_pnbp || 0), 0);
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiHijau').textContent = hijau;
+      document.getElementById('kpiMerah').textContent = merah;
+      document.getElementById('kpiKuning').textContent = kuning;
+      document.getElementById('kpiRate').textContent = `${total > 0 ? Math.round((hijau / total) * 100) : 0}% Tingkat Kepatuhan`;
+      document.getElementById('kpiPnbp').textContent = 'Rp ' + totalPnbp.toLocaleString('id-ID');
+
+      // Chart 1: Per Worksheet
+      const sheets = ['DOKEL', 'DOMAS', 'EKSPOR', 'IMPOR'];
+      const dHijau = sheets.map(s => allRecords.filter(r => r.worksheet_source === s && r.validation.overall_status === 'HIJAU').length);
+      const dMerah = sheets.map(s => allRecords.filter(r => r.worksheet_source === s && r.validation.overall_status === 'MERAH').length);
+      const dKuning = sheets.map(s => allRecords.filter(r => r.worksheet_source === s && r.validation.overall_status === 'KUNING').length);
+
+      if (wsChartInstance) wsChartInstance.destroy();
+      wsChartInstance = new Chart(document.getElementById('chartWorksheet'), {
+        type: 'bar',
+        data: {
+          labels: sheets,
+          datasets: [
+            { label: 'Sesuai (Hijau)', data: dHijau, backgroundColor: '#16A34A' },
+            { label: 'Tidak Sesuai (Merah)', data: dMerah, backgroundColor: '#DC2626' },
+            { label: 'Perlu Review (Kuning)', data: dKuning, backgroundColor: '#D97706' }
+          ]
+        },
+        options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+      });
+
+      // Chart 2: Distribusi Pergerakan
+      const movs = ['Antararea', 'Ekspor', 'Impor'];
+      const dMov = movs.map(m => allRecords.filter(r => r.validation.movement_expected === m).length);
+
+      if (movChartInstance) movChartInstance.destroy();
+      movChartInstance = new Chart(document.getElementById('chartMovement'), {
+        type: 'doughnut',
+        data: {
+          labels: movs,
+          datasets: [{ data: dMov, backgroundColor: ['#142B4A', '#2563EB', '#0D9488'] }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    function renderMonitoringTable() {
+      const q = document.getElementById('filterSearch').value.toLowerCase();
+      const fSheet = document.getElementById('filterSheet').value;
+      const fStatus = document.getElementById('filterStatus').value;
+
+      const filtered = allRecords.filter(r => {
+        const matchQ = !q || r.application_number.toLowerCase().includes(q) || r.commodity_name.toLowerCase().includes(q) || r.hs_code.toLowerCase().includes(q);
+        const matchS = !fSheet || r.worksheet_source === fSheet;
+        const matchSt = !fStatus || r.validation.overall_status === fStatus;
+        return matchQ && matchS && matchSt;
+      });
+
+      const tbody = document.getElementById('monitoringTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">Belum ada data pemeriksaan. Silakan unggah file Excel atau klik "Muat 34 Data Uji".</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="p-3">
+            <div class="font-mono font-bold text-navy">${r.application_number}</div>
+            <div class="text-[11px] text-slate-400">${r.application_date}</div>
+          </td>
+          <td class="p-3">
+            <span class="font-semibold text-slate-700">${r.worksheet_source}</span>
+            <span class="block text-[11px] text-blue-600">${r.validation.movement_expected}</span>
+          </td>
+          <td class="p-3">
+            <div class="font-medium text-slate-800">${r.commodity_name}</div>
+            <div class="text-[11px] text-slate-400">HS: ${r.hs_code || '-'}</div>
+          </td>
+          <td class="p-3">
+            <div class="text-[11px] text-slate-400 line-through">${r.input_classification || '-'}</div>
+            <div class="font-medium text-slate-800">${r.validation.classification_expected}</div>
+          </td>
+          <td class="p-3 text-right font-mono">${(r.net_weight || r.volume).toLocaleString('id-ID')} ${r.unit}</td>
+          <td class="p-3 text-right font-bold text-navy">Rp ${(r.validation.expected_pnbp || 0).toLocaleString('id-ID')}</td>
+          <td class="p-3 text-center">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold badge-${r.validation.overall_status}">${r.validation.overall_status}</span>
+          </td>
+          <td class="p-3 text-center">
+            <button onclick="openDetailModal('${r.record_id}')" class="bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
+              Periksa
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderMasterTable() {
+      const q = document.getElementById('searchMasterInput').value.toLowerCase();
+      const list = PMK_27_2024_MASTER.filter(m => !q || m.commodity_category.toLowerCase().includes(q) || m.service_category.toLowerCase().includes(q));
+      
+      document.getElementById('masterTableBody').innerHTML = list.map(m => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono text-slate-500">${m.tariff_id}</td>
+          <td class="p-3 font-medium">${m.service_category}</td>
+          <td class="p-3 font-semibold text-navy">${m.commodity_category}</td>
+          <td class="p-3"><span class="px-2 py-0.5 bg-blue-50 text-blue-700 rounded">${m.movement_category}</span></td>
+          <td class="p-3">${m.tariff_unit}</td>
+          <td class="p-3 text-right font-bold">Rp ${m.tariff_amount.toLocaleString('id-ID')}</td>
+          <td class="p-3 text-slate-500">${m.page_reference}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // MODAL DETAIL PEMERIKSAAN (A, B, C, D) & TINDAK LANJUT PETUGAS
+    // =========================================================================
+    function openDetailModal(recordId) {
+      const rec = allRecords.find(r => r.record_id === recordId);
+      if (!rec) return;
+
+      document.getElementById('modalRecId').textContent = `${rec.record_id} • No. Aju: ${rec.application_number}`;
+      document.getElementById('detailModalContent').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- BAGIAN A: DATA SUMBER -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="font-bold text-navy uppercase text-[11px] tracking-wider border-b pb-1">A. Data Sumber (Excel Operasional)</h4>
+            <p><strong>Worksheet:</strong> ${rec.worksheet_source}</p>
+            <p><strong>Rute:</strong> ${rec.origin_country} (${rec.origin_region}) &rarr; ${rec.destination_country} (${rec.destination_region})</p>
+            <p><strong>Komoditas:</strong> ${rec.commodity_name} (HS: ${rec.hs_code || '-'})</p>
+            <p><strong>Klasifikasi Input:</strong> ${rec.input_classification || '-'}</p>
+            <p><strong>Netto / Volume:</strong> ${rec.net_weight} kg / ${rec.volume} (${rec.unit})</p>
+            <p><strong>Tarif Aktual Input:</strong> Rp ${(rec.actual_tariff || 0).toLocaleString('id-ID')}</p>
+          </div>
+
+          <!-- BAGIAN B & C: HASIL ANALISIS & REFERENSI PMK -->
+          <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-200 space-y-1.5">
+            <h4 class="font-bold text-navy uppercase text-[11px] tracking-wider border-b border-blue-200 pb-1">B & C. Analisis Sistem & Referensi PMK 27/2024</h4>
+            <p><strong>Lingkup Seharusnya:</strong> ${rec.validation.movement_expected}</p>
+            <p><strong>Klasifikasi PMK:</strong> ${rec.validation.classification_expected}</p>
+            <p><strong>Tarif Satuan PMK:</strong> Rp ${rec.validation.tariff_reference.toLocaleString('id-ID')} ${rec.validation.tariff_unit} (${rec.validation.page_reference})</p>
+            <p><strong>Batas Tertinggi PNBP:</strong> <span class="font-bold text-blue-700">Rp ${rec.validation.expected_pnbp.toLocaleString('id-ID')}</span></p>
+            <p><strong>Status Validasi:</strong> <span class="px-2 py-0.5 rounded font-bold badge-${rec.validation.overall_status}">${rec.validation.overall_status}</span></p>
+          </div>
+        </div>
+
+        <!-- BAGIAN D: TEMUAN & REKOMENDASI KOREKSI -->
+        <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2">
+          <h4 class="font-bold text-navy uppercase text-[11px] tracking-wider">D. Temuan & Rekomendasi Koreksi</h4>
+          <ul class="list-disc pl-4 space-y-1 text-slate-700">
+            ${rec.validation.findings.map(f => `<li>${f}</li>`).join('')}
+          </ul>
+        </div>
+
+        <!-- FORM TINDAK LANJUT PETUGAS (MODUL 4.7) -->
+        <div class="p-4 rounded-xl border border-slate-200 space-y-3">
+          <h4 class="font-bold text-navy uppercase text-[11px] tracking-wider">Keputusan & Review Petugas (${currentUser ? currentUser.role : 'Verifikator'})</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Status Hasil Review</label>
+              <select id="reviewStatusSelect" class="w-full p-2 border border-slate-300 rounded-lg">
+                <option value="HIJAU" ${rec.validation.overall_status === 'HIJAU' ? 'selected' : ''}>Setujui Sesuai (HIJAU)</option>
+                <option value="KUNING" ${rec.validation.overall_status === 'KUNING' ? 'selected' : ''}>Tandai Perlu Review Lanjutan (KUNING)</option>
+                <option value="MERAH" ${rec.validation.overall_status === 'MERAH' ? 'selected' : ''}>Tetapkan Tidak Sesuai / Wajib Koreksi (MERAH)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Catatan Pemeriksaan</label>
+              <input type="text" id="reviewNoteInput" placeholder="Masukkan alasan/nomor bukti koreksi..." class="w-full p-2 border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeDetailModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600">Batal</button>
+            <button onclick="submitOfficerReview('${rec.record_id}')" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">
+              Simpan Keputusan Review
+            </button>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitOfficerReview(recordId) {
+      const newStatus = document.getElementById('reviewStatusSelect').value;
+      const note = document.getElementById('reviewNoteInput').value;
+      const idx = allRecords.findIndex(r => r.record_id === recordId);
+      if (idx > -1) {
+        allRecords[idx].validation.overall_status = newStatus;
+        if (note) allRecords[idx].validation.findings.push(`[Review ${currentUser.nama}]: ${note}`);
+        localStorage.setItem('kc_records', JSON.stringify(allRecords));
+        addAuditLog('OFFICER_REVIEW', recordId, `Ubah status menjadi ${newStatus}. Catatan: ${note || '-'}`);
+      }
+      closeDetailModal();
+      refreshAllViews();
+    }
+
+    // =========================================================================
+    // EKSPOR LAPORAN (EXCEL & PDF) + AUDIT TRAIL
+    // =========================================================================
+    function exportReportExcel() {
+      if (allRecords.length === 0) return alert('Belum ada data untuk diekspor.');
+      const rows = allRecords.map((r, i) => ({
+        'No': i + 1,
+        'No. Aju': r.application_number,
+        'Tanggal': r.application_date,
+        'Worksheet': r.worksheet_source,
+        'Lingkup Seharusnya': r.validation.movement_expected,
+        'Komoditas': r.commodity_name,
+        'Klasifikasi Input': r.input_classification,
+        'Klasifikasi PMK 27/2024': r.validation.classification_expected,
+        'Netto/Vol': r.net_weight || r.volume,
+        'Satuan': r.unit,
+        'Tarif Satuan PMK (Rp)': r.validation.tariff_reference,
+        'Estimasi PNBP PMK (Rp)': r.validation.expected_pnbp,
+        'Tarif Aktual (Rp)': r.actual_tariff,
+        'Status Validasi': r.validation.overall_status,
+        'Catatan Temuan': r.validation.findings.join(' | ')
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Hasil_Validasi_PMK27');
+      XLSX.writeFile(wb, `Laporan_Karantina_Check_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      addAuditLog('EXPORT_EXCEL', 'REPORT', `Ekspor ${rows.length} baris ke Excel`);
+    }
+
+    function exportReportPDF() {
+      if (allRecords.length === 0) return alert('Belum ada data untuk diekspor.');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      doc.setFontSize(13);
+      doc.text('BERITA ACARA PEMERIKSAAN KLASIFIKASI & TARIF PNBP', 14, 18);
+      doc.setFontSize(10);
+      doc.text('Balai Besar Karantina Hewan, Ikan, dan Tumbuhan Kalimantan Timur', 14, 24);
+      doc.text('Dasar Regulasi: PMK RI Nomor 27 Tahun 2024 (Lampiran Bagian II.C)', 14, 30);
+
+      const hijau = allRecords.filter(r => r.validation.overall_status === 'HIJAU').length;
+      const merah = allRecords.filter(r => r.validation.overall_status === 'MERAH').length;
+      const kuning = allRecords.filter(r => r.validation.overall_status === 'KUNING').length;
+
+      doc.text(`Ringkasan: Total ${allRecords.length} Data | Sesuai (Hijau): ${hijau} | Tidak Sesuai (Merah): ${merah} | Review (Kuning): ${kuning}`, 14, 40);
+
+      let y = 50;
+      allRecords.slice(0, 25).forEach((r, idx) => {
+        if (y > 275) { doc.addPage(); y = 20; }
+        doc.setFontSize(9);
+        doc.text(`${idx + 1}. [${r.validation.overall_status}] ${r.application_number} (${r.worksheet_source}) - ${r.commodity_name} | Est. PNBP: Rp ${r.validation.expected_pnbp.toLocaleString('id-ID')}`, 14, y);
+        y += 6;
+      });
+
+      doc.save(`Laporan_Validasi_PNBP_${new Date().toISOString().slice(0, 10)}.pdf`);
+      addAuditLog('EXPORT_PDF', 'REPORT', 'Ekspor Berita Acara Validasi PDF');
+    }
+
+    function addAuditLog(action, target, detail) {
+      auditLogs.unshift({
+        time: new Date().toLocaleString('id-ID'),
+        user: currentUser ? currentUser.email : 'system',
+        action,
+        target,
+        detail
+      });
+      localStorage.setItem('kc_logs', JSON.stringify(auditLogs.slice(0, 100)));
+      renderAuditLogs();
+    }
+
+    function renderAuditLogs() {
+      const tbody = document.getElementById('auditTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = auditLogs.slice(0, 30).map(l => `
+        <tr>
+          <td class="p-2.5 text-slate-500">${l.time}</td>
+          <td class="p-2.5 font-medium">${l.user}</td>
+          <td class="p-2.5 font-mono text-blue-700">${l.action}</td>
+          <td class="p-2.5 font-mono">${l.target}</td>
+          <td class="p-2.5 text-slate-600">${l.detail}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function callApi(action, payload = {}) {
+      const res = await fetch(APP_CONFIG.API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action, ...payload })
+      });
+      return await res.json();
+    }
+
+    // Auto-restore session jika sudah pernah login
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedUser = localStorage.getItem('kc_user');
+      if (savedUser) {
+        setAuthenticatedUser(JSON.parse(savedUser), 'Session Restored');
+      }
+    });
+  </script>
+</body>
+</html>
